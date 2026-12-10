@@ -242,9 +242,9 @@ In rough order:
 1. Run it on a real phone. Only the food tab has been seen on a simulator so far. Check the location prompt and the distances, and that the phone can reach both feeds (Dine On Campus and LibCal).
 2. Gym tab: built for LGRAC. Still open: East Hall hours, summer 2027 dates, holiday hours, and a recheck of RecFit's hours in a browser. There is no crowd data, so "how packed" stays out until there is a real source.
 3. App icon and splash screen. Both are still Expo's placeholders.
-4. Build setup. `app.json` has no iOS bundle identifier or Android package name yet, and there is no EAS build profile.
-5. Store accounts. See "Shipping on both stores". Nothing ships until that is decided.
-6. Emails that would firm up the data: Babson Dining (a heads-up about the feed), Wellesley transportation or JFK (BOW Saturday times, late-night days, break dates), Olin Dining (the menu, and how schedule changes are announced), Babson RecFit (a live count).
+4. Build setup. `eas.json` has development, development-simulator, preview and production profiles, and `expo-dev-client` is installed. `app.json` still has no iOS bundle identifier or Android package name. No build has been run.
+5. Store accounts. See "Shipping on both stores". Nothing ships until that is decided. Draft privacy policy and listing copy are in `docs/`.
+6. Emails that would firm up the data, drafted in `docs/emails.md` and not sent: Babson Dining (a heads-up about the feed), Wellesley transportation or JFK (BOW Saturday times, late-night days, break dates), Olin Dining (the menu, and how schedule changes are announced), Babson RecFit (a live count).
 7. Later: the `status.json` job, menus, MBTA, distances to the shuttle stops, Wellesley.
 
 ## Open questions
