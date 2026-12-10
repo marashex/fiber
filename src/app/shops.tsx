@@ -17,7 +17,7 @@ import { useCampusNow } from '@/hooks/use-campus-now';
 import { useSource } from '@/hooks/use-source';
 import { type CampusNow, campusNow, formatClock, longDate, monthDay } from '@/lib/time';
 import { minutesSince, type ShopTab, upcoming } from '@/lib/trainings';
-import { loadShops, STALE_MS } from '@/sources/shops';
+import { loadShops, SHEET_URL, STALE_MS } from '@/sources/shops';
 
 /** While the tab is open, look for a newer copy this often. */
 const REFRESH_MS = 5 * 60_000;
@@ -62,6 +62,15 @@ export default function ShopsScreen() {
       {refreshing ? 'trying again' : 'try again'}
     </PillButton>
   );
+  const openSheet = (
+    <PillButton
+      icon={{ ios: 'arrow.up.right', android: 'open_in_new', web: 'open_in_new' }}
+      role="link"
+      hint="opens the Olin Shop training sheet, which needs an Olin login"
+      onPress={() => openLink(SHEET_URL)}>
+      open the training sheet
+    </PillButton>
+  );
 
   return (
     <Screen title="shops" subtitle={longDate(now.date)}>
@@ -79,8 +88,10 @@ export default function ShopsScreen() {
           <Txt variant="bodyStrong">Olin Shop training</Txt>
           <Txt>
             training times aren&apos;t available right now. the shop tracker may not have published
-            them yet, or the site couldn&apos;t reach them.
+            them yet, or the site couldn&apos;t reach them. the sheet itself opens with an Olin
+            login.
           </Txt>
+          {openSheet}
           {retry}
         </Card>
       )}
@@ -107,6 +118,7 @@ export default function ShopsScreen() {
                   changed. check the sheet before you go.
                 </Txt>
               )}
+              {openSheet}
               {result?.source === 'saved' && retry}
             </Card>
           )}

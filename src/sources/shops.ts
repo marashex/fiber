@@ -16,6 +16,15 @@ import type { CampusNow } from '../lib/time';
 export const FEED_URL =
   'https://raw.githubusercontent.com/marashex/fiber/shop-feed/shop-trainings.json';
 
+/**
+ * The training sheet itself, for when the copy isn't there. It needs an Olin login, so it opens
+ * in its own tab. It can't be framed in the page: the sharing link is Olin-only, Microsoft's
+ * sign-in page won't load inside a frame, and Firefox and Safari keep the SharePoint login out of
+ * frames on other sites anyway. From the link in extensions/shop-tracker/background.js.
+ */
+export const SHEET_URL =
+  'https://olincollege.sharepoint.com/:x:/s/OlinShopTraining/IQDf9LLiHHqgR4JiiC_QMfiBAdj0zKo83EK_hW6NapdCNag?e=PsGzwp';
+
 const TIMEOUT_MS = 8_000;
 /** GitHub holds the file for five minutes anyway. */
 const FRESH_MS = 2 * 60_000;
