@@ -1,3 +1,5 @@
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/txt';
@@ -20,37 +22,57 @@ type ChoicesProps<T extends string> = {
   lead?: string;
 };
 
-/** Pick one of a few words. The picked one is underlined. */
+// Checked once. Liquid Glass needs iOS 26. Everywhere else the track is a plain white pill.
+const glass = isLiquidGlassAvailable();
+
+/** Pick one of a few words, in one rounded track. The picked one is filled with ink. */
 export function Choices<T extends string>({ options, value, onChange, lead }: ChoicesProps<T>) {
   const theme = useTheme();
+  const segments = options.map((option) => {
+    const selected = option.value === value;
+    return (
+      <Pressable
+        key={option.value}
+        onPress={() => onChange(option.value)}
+        accessibilityRole="button"
+        accessibilityLabel={option.hint}
+        accessibilityState={{ selected }}
+        style={({ pressed }) => [
+          styles.segment,
+          selected && { backgroundColor: theme.ink },
+          pressed && styles.pressed,
+        ]}>
+        <Txt variant="bodyStrong" style={{ color: selected ? theme.paper : theme.muted }}>
+          {option.label}
+        </Txt>
+      </Pressable>
+    );
+  });
+
   return (
     <View style={styles.row}>
-      {lead != null && (
-        <Txt color="muted" style={styles.lead}>
-          {lead}
-        </Txt>
-      )}
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            onPress={() => onChange(option.value)}
-            accessibilityRole="button"
-            accessibilityLabel={option.hint}
-            accessibilityState={{ selected }}
-            hitSlop={Spacing.two}
-            style={({ pressed }) => [
-              styles.choice,
-              selected && { borderBottomColor: theme.ink },
-              pressed && styles.pressed,
-            ]}>
-            <Txt variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'ink' : 'muted'}>
-              {option.label}
-            </Txt>
-          </Pressable>
-        );
-      })}
+      {lead != null && <Txt color="muted">{lead}</Txt>}
+      <Track>{segments}</Track>
+    </View>
+  );
+}
+
+function Track({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  if (glass) {
+    return (
+      <GlassView isInteractive style={styles.track}>
+        {children}
+      </GlassView>
+    );
+  }
+  return (
+    <View
+      style={[
+        styles.track,
+        { backgroundColor: theme.card, boxShadow: `0 4px 14px ${theme.shadow}` },
+      ]}>
+      {children}
     </View>
   );
 }
@@ -58,17 +80,20 @@ export function Choices<T extends string>({ options, value, onChange, lead }: Ch
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: Spacing.four,
+    alignItems: 'center',
+    gap: Spacing.three,
   },
-  lead: {
-    paddingTop: Spacing.two,
+  track: {
+    flexDirection: 'row',
+    padding: Spacing.one,
+    borderRadius: 24,
+    alignSelf: 'flex-start',
   },
-  choice: {
-    paddingTop: Spacing.two,
-    paddingBottom: Spacing.two - Spacing.half,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+  segment: {
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+    borderRadius: 20,
   },
   pressed: {
     opacity: 0.6,

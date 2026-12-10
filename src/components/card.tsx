@@ -4,11 +4,17 @@ import { StyleSheet, View, type ViewProps } from 'react-native';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-/** A group of rows on a sheet of slightly darker paper. Not for decoration: one card, one group. */
+/** A group of rows on a white sheet floating over the paper. One card, one group. */
 export function Card({ children, style, ...rest }: ViewProps & { children: ReactNode }) {
   const theme = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: theme.card }, style]} {...rest}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.card, boxShadow: `0 6px 20px ${theme.shadow}` },
+        style,
+      ]}
+      {...rest}>
       {children}
     </View>
   );

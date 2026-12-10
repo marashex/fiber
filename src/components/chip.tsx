@@ -47,7 +47,10 @@ export function Chip({ label, on, onPress, hint }: ChipProps) {
           style={[
             styles.chip,
             styles.outlined,
-            { borderColor: on ? theme.ink : theme.rule, backgroundColor: on ? theme.ink : theme.paper },
+            {
+              borderColor: on ? theme.ink : theme.rule,
+              backgroundColor: on ? theme.ink : theme.card,
+            },
           ]}>
           {text}
         </View>

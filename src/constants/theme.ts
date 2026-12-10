@@ -1,29 +1,32 @@
 import { Platform } from 'react-native';
 
 /**
- * The whole look is paper, ink, and one highlighter.
+ * The whole look is blue paper, navy ink, white cards, and one highlighter.
  * Yellow means "right now": a place that is open, a shuttle about to leave. Nothing else.
- * Do not spend it on decoration.
+ * Do not spend it on decoration. Blue is the ground, never a signal.
  */
 export const Colors = {
   light: {
-    paper: '#FFFFFF',
-    ink: '#14181F',
-    muted: '#6B7280',
-    rule: '#E3E6EA',
-    /** A sheet of slightly darker paper under a group of rows. */
-    card: '#F4F5F7',
+    paper: '#E6EEF8',
+    ink: '#11284A',
+    muted: '#5D7290',
+    rule: '#CBD8E8',
+    /** The sheet a group of rows sits on, floating over the paper. */
+    card: '#FFFFFF',
+    /** The soft shadow under a card. Tinted navy, never gray. */
+    shadow: 'rgba(17, 40, 74, 0.08)',
     highlighter: '#FFE14A',
-    onHighlighter: '#14181F',
+    onHighlighter: '#11284A',
   },
   dark: {
-    paper: '#14181F',
-    ink: '#F4F2EA',
-    muted: '#9AA1AC',
-    rule: '#2B313B',
-    card: '#1D232C',
+    paper: '#0C1A2D',
+    ink: '#EAF0F8',
+    muted: '#93A5BD',
+    rule: '#22354E',
+    card: '#15263D',
+    shadow: 'rgba(0, 0, 0, 0.25)',
     highlighter: '#FFE14A',
-    onHighlighter: '#14181F',
+    onHighlighter: '#11284A',
   },
 } as const;
 
@@ -56,5 +59,5 @@ export const MaxContentWidth = 560;
 
 /** Corner radius for cards and the sheet. Chips are fully round. */
 export const Radius = {
-  card: 20,
+  card: 24,
 } as const;

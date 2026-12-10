@@ -31,7 +31,7 @@ Run `npm install` again whenever `package.json` changes.
 - **food**: works. The Olin Dining Hall gets the big line and today's meals. Babson gets one line per place, grouped by building, with the buildings that have something open first. Filter by campus at the top.
 - **transit**: works, from the timetable only. Pick Olin, Babson or Wellesley. It shows the next BOW shuttle, the stops it makes after that, and the rest of the day's departures. Nothing is tracked.
 - **study**: works. Olin Library (always open) and Babson's Horn Library (live hours, with today and tomorrow).
-- **layout** (2026-12-10, after BearTrak's structure, kept to oneliner's look): groups of rows sit on rounded cards. Food has two chips, "open now" (hides what is closed) and "nearest" (puts the nearest building first, and asks for location if it is off). On iOS 26 the chips use Liquid Glass through `expo-glass-effect`. Elsewhere they are outlined pills. The stops after the next shuttle are drawn as a line with a dot per stop.
+- **layout** (2026-12-10, after BearTrak's structure, kept to oneliner's look): groups of rows sit on rounded cards. Food has two chips, "open now" (hides what is closed) and "nearest" (puts the nearest building first, and asks for location if it is off). On iOS 26 the chips and the pickers (campus, shuttle stop) use Liquid Glass through `expo-glass-effect`. Elsewhere they are white pills. The colors are blue paper, navy ink and white cards with a soft shadow, in light and dark. The stops after the next shuttle are drawn as a line with a dot per stop.
 - **gym**: works, from posted hours only. Babson's LGRAC, with today's and tomorrow's hours and which schedule is on (term or break). See "Gym" below.
 - **distances**: food, gym and study name the building each place is in. Tap "show how far away each place is" and they also say how far it is from you. See "Location and distances" below.
 
@@ -48,7 +48,7 @@ Where things are:
 - `src/features/`: the pieces of each screen, plus `location/` for where the phone is.
 - `src/app/`: one file per tab. `src/components/app-tabs.tsx` is the tab bar.
 - `src/lib/order.ts`: which order the Babson buildings go in (open first, or nearest first).
-- `src/constants/theme.ts`: colors and type. Yellow means "right now" (a place that is open, a shuttle about to leave) and nothing else.
+- `src/constants/theme.ts`: colors and type. Blue paper, navy ink, white cards. Yellow means "right now" (a place that is open, a shuttle about to leave) and nothing else.
 
 Checked so far (2026-12-10): type-check, lint and 130 unit tests pass, Expo's doctor reports no issues, and the iOS, Android and web bundles build.
 

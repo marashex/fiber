@@ -38,7 +38,8 @@ actually checked, the gotchas, the open questions and the "what's left" list.
 
 ## Design
 
-- Paper, ink, one yellow highlighter. Yellow means "right now" and nothing else.
+- Blue paper, navy ink, white cards, one yellow highlighter. Yellow means "right now" and
+  nothing else. Blue is the ground, never a signal. Liquid Glass on chips and pickers (iOS 26).
 - Overpass. Interface copy is lowercase, proper names keep their capitals, one line per place.
 - See `src/constants/theme.ts`.
 - Extend the patterns that are there. Don't refactor working code to taste.
