@@ -8,7 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { formatDistance, type Spot } from '@/lib/geo';
 import { type Place, rowLine, type Status, statusAt } from '@/lib/hours';
 import { orderGroups } from '@/lib/order';
-import { type CampusNow, campusNow, formatClock } from '@/lib/time';
+import { type CampusNow, monthDay } from '@/lib/time';
 import type { BabsonResult } from '@/sources/babson';
 import { spotRank } from '@/sources/places';
 
@@ -27,7 +27,7 @@ type Building = {
 };
 
 type BabsonListProps = {
-  result: BabsonResult | null;
+  result: BabsonResult;
   now: CampusNow;
   /** Meters from the phone to a spot. Undefined when there is nothing to measure. */
   distance: (spot: Spot | undefined) => number | undefined;
@@ -85,17 +85,6 @@ export function BabsonList({
   openOnly = false,
   nearest = false,
 }: BabsonListProps) {
-  if (!result) {
-    return (
-      <View style={styles.section}>
-        <Txt variant="bodyStrong">Babson</Txt>
-        <Txt variant="small" color="muted">
-          loading hours
-        </Txt>
-      </View>
-    );
-  }
-
   const rows = result.places.map((place) => ({ place, status: statusAt(place, now) }));
   const shown = openOnly ? rows.filter((row) => row.status.open) : rows;
   const buildings = byBuilding(shown, distance, nearest);
@@ -107,12 +96,10 @@ export function BabsonList({
         aside={`${rows.filter((row) => row.status.open).length} of ${rows.length} open`}
       />
 
-      {result.source === 'usual' && (
-        <Txt variant="small">
-          couldn&apos;t reach babson&apos;s live schedule, so these are the usual hours. pull down
-          to try again.
-        </Txt>
-      )}
+      <Txt variant="small">
+        Babson&apos;s dining schedule can&apos;t be read by a website, so these are Babson&apos;s
+        usual hours, saved {monthDay(result.savedOn)}. breaks and holidays aren&apos;t in them.
+      </Txt>
 
       {!rows.some((row) => row.status.open) && (
         <Txt color="muted">nothing at babson is open right now</Txt>
@@ -127,11 +114,6 @@ export function BabsonList({
         </Card>
       ))}
 
-      {result.source === 'live' && result.loadedAt != null && (
-        <Txt variant="small" color="muted">
-          from dineoncampus.com, loaded {formatClock(campusNow(new Date(result.loadedAt)).minutes)}
-        </Txt>
-      )}
     </View>
   );
 }

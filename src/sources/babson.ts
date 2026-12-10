@@ -1,26 +1,18 @@
 /**
  * Babson dining hours.
  *
- * Live: the JSON that Babson's Dine On Campus site loads for its own hours page. It is not a
- * documented API, so it can change or refuse us at any time. When it does, the app falls back
- * to data/babson-dining.json (usual hours, captured by hand) and says so on screen.
+ * The website shows the usual hours saved in data/babson-dining.json, and says so on screen.
+ * Dine On Campus does not let other websites read its schedule, so a browser cannot load it
+ * live. Do not work around that. The fix is to ask Babson Dining for a feed a website may read.
  *
- * Be a polite guest: one small request per week of data, cached, and never in a tight loop.
- * If Babson Dining or Dine On Campus ever says no, the fix is to ask them for a proper feed.
+ * placesFromApi still reads Dine On Campus's weekly response, for recapturing the saved hours
+ * by hand and for the day there is a feed.
  */
 
 import snapshot from '../../data/babson-dining.json';
 import type { Day, Place, Span } from '../lib/hours';
 import { addDays, type CampusNow, parseClock, WEEKDAY_KEYS, weekdayOf } from '../lib/time';
 import { babsonSpot } from './places';
-
-const API = 'https://apiv4.dineoncampus.com';
-const SITE_ID = '5755b9bc90975be6911bdde5';
-const TIMEOUT_MS = 8_000;
-/** Hours rarely change mid-day. Reuse a good answer for this long. */
-const FRESH_MS = 15 * 60_000;
-/** Pull-to-refresh can ask again sooner, but not faster than this. */
-const MIN_REFETCH_MS = 30_000;
 
 // ---------- The response shape, as far as we rely on it ----------
 
@@ -148,71 +140,17 @@ export function placesFromSnapshot(now: CampusNow): Place[] {
   });
 }
 
-// ---------- Loading ----------
+// ---------- What the website shows ----------
 
 export type BabsonResult = {
   places: Place[];
-  /** "live" came from Dine On Campus just now or recently. "usual" is the bundled fallback. */
-  source: 'live' | 'usual';
-  /** Epoch ms when this data was fetched. Missing for the fallback. */
-  loadedAt?: number;
+  /** Always the saved usual hours. A website cannot read Dine On Campus live. */
+  source: 'usual';
+  /** The date the usual hours were captured, YYYY-MM-DD. */
+  savedOn: string;
 };
 
-/** The site sends a random visitor id with every request, and answers oddly without one. */
-const visitorId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
-  const random = Math.floor(Math.random() * 16);
-  return (char === 'x' ? random : (random % 4) + 8).toString(16);
-});
-
-async function fetchWeek(date: string): Promise<ApiWeek> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  try {
-    const response = await fetch(
-      `${API}/locations/weekly_schedule?site_id=${SITE_ID}&date=${date}&locale=en`,
-      {
-        headers: { Accept: 'application/json', 'X-Visitor-Id': visitorId },
-        signal: controller.signal,
-      }
-    );
-    if (!response.ok) throw new Error(`Dine On Campus answered ${response.status}`);
-    const body = (await response.json()) as ApiWeek;
-    if (!Array.isArray(body?.theLocations))
-      throw new Error('Dine On Campus sent an unexpected shape');
-    return body;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/** The response covers Sunday to Saturday. Ask for the neighbor week only at the edges. */
-function datesToFetch(now: CampusNow): string[] {
-  const dates = [now.date];
-  if (now.weekday === 6) dates.push(addDays(now.date, 1)); // Saturday: tomorrow is next week
-  if (now.weekday === 0) dates.push(addDays(now.date, -1)); // Sunday: last night was last week
-  return dates;
-}
-
-let cache: { date: string; at: number; places: Place[] } | null = null;
-
-export async function loadBabson(
-  now: CampusNow,
-  options: { force?: boolean } = {}
-): Promise<BabsonResult> {
-  const age = cache ? Date.now() - cache.at : Infinity;
-  const sameDay = cache?.date === now.date;
-  if (cache && sameDay && age < (options.force ? MIN_REFETCH_MS : FRESH_MS)) {
-    return { places: cache.places, source: 'live', loadedAt: cache.at };
-  }
-  try {
-    const weeks = await Promise.all(datesToFetch(now).map(fetchWeek));
-    const places = placesFromApi(weeks);
-    if (places.length === 0) throw new Error('Dine On Campus listed no locations');
-    cache = { date: now.date, at: Date.now(), places };
-    return { places, source: 'live', loadedAt: cache.at };
-  } catch {
-    // Keep showing the last good live answer from today if we have one.
-    if (cache && sameDay) return { places: cache.places, source: 'live', loadedAt: cache.at };
-    return { places: placesFromSnapshot(now), source: 'usual' };
-  }
+/** Babson's places with the saved usual hours, laid out around today. */
+export function babsonUsual(now: CampusNow): BabsonResult {
+  return { places: placesFromSnapshot(now), source: 'usual', savedOn: snapshot.captured };
 }

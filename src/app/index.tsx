@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Chip, ChipRow } from '@/components/chip';
@@ -10,25 +10,23 @@ import { Spacing } from '@/constants/theme';
 import { BabsonList } from '@/features/food/babson-list';
 import { type CampusChoice, CampusFilter } from '@/features/food/campus-filter';
 import { OlinHero } from '@/features/food/olin-hero';
-import { useBabson } from '@/features/food/use-food';
 import { DistanceNote, LocationLine } from '@/features/location/location-line';
-import { enableLocation, refreshLocation } from '@/features/location/store';
+import { enableLocation } from '@/features/location/store';
 import { useDistance, useLocation } from '@/features/location/use-location';
 import { useCampusNow } from '@/hooks/use-campus-now';
-import { useTheme } from '@/hooks/use-theme';
 import { longDate } from '@/lib/time';
+import { babsonUsual } from '@/sources/babson';
 import { olinDiningHall } from '@/sources/olin';
 
 export default function FoodScreen() {
-  const theme = useTheme();
   const now = useCampusNow();
-  const babson = useBabson(now.date);
   const distance = useDistance();
   const location = useLocation();
   const [campus, setCampus] = useState<CampusChoice>('all');
   const [openOnly, setOpenOnly] = useState(false);
   const [nearest, setNearest] = useState(false);
   const olin = olinDiningHall(now);
+  const babson = babsonUsual(now);
 
   // Turning on "nearest" is a tap, so it may ask for location, the same as the link does.
   const toggleNearest = () => {
@@ -36,22 +34,8 @@ export default function FoodScreen() {
     setNearest(!nearest);
   };
 
-  const refresh = () => {
-    void refreshLocation();
-    void babson.refresh();
-  };
-
   return (
-    <Screen
-      title="food"
-      subtitle={longDate(now.date)}
-      refreshControl={
-        <RefreshControl
-          refreshing={babson.refreshing}
-          onRefresh={refresh}
-          tintColor={theme.muted}
-        />
-      }>
+    <Screen title="food" subtitle={longDate(now.date)}>
       <View style={styles.controls}>
         <CampusFilter value={campus} onChange={setCampus} />
         <ChipRow>
@@ -80,7 +64,7 @@ export default function FoodScreen() {
       )}
       {campus !== 'olin' && (
         <BabsonList
-          result={babson.result}
+          result={babson}
           now={now}
           distance={distance}
           openOnly={openOnly}

@@ -1,6 +1,6 @@
 import { type Place, rowLine, statusAt } from '../../lib/hours';
 import { type CampusNow, parseClock, weekdayOf } from '../../lib/time';
-import { type ApiWeek, placesFromApi, placesFromSnapshot } from '../babson';
+import { type ApiWeek, babsonUsual, placesFromApi, placesFromSnapshot } from '../babson';
 import week from '../__fixtures__/babson-week-2026-11-29.json';
 
 // The fixture is a real weekly_schedule response for Babson, week of Sunday 2026-11-29,
@@ -112,5 +112,19 @@ describe('the bundled usual hours', () => {
     // The live data ran out on Saturday. The usual hours carry on to Sunday at 4pm.
     const usual = placesFromSnapshot(at('2026-12-05', '12:00'));
     expect(line('Village Coffee House', '2026-12-05', '12:00', usual)).toBe('opens Sun 4pm');
+  });
+});
+
+describe('what the website shows for Babson', () => {
+  it('is always the saved usual hours, with the date they were saved', () => {
+    const now: CampusNow = {
+      date: '2026-12-10',
+      minutes: parseClock('12:00'),
+      weekday: weekdayOf('2026-12-10'),
+    };
+    const result = babsonUsual(now);
+    expect(result.source).toBe('usual');
+    expect(result.savedOn).toBe('2026-12-05');
+    expect(result.places.length).toBeGreaterThan(0);
   });
 });

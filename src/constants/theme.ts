@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 /**
  * The whole look is blue paper, navy ink, white cards, and one signal color.
  * Green means "right now": a place that is open, a shuttle about to leave. Nothing else.
@@ -52,8 +50,6 @@ export const Spacing = {
   six: 64,
 } as const;
 
-/** Room for the native tab bar, which floats over the content. */
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 560;
 
 /** Corner radius for cards and the sheet. Chips are fully round. */

@@ -67,7 +67,7 @@ export default function TransitScreen() {
         </Note>
         <Note>free to ride. run by {bowOperator.name}.</Note>
         <PillButton
-          // A device with no phone app (a tablet, a simulator) just does nothing.
+          // A computer with nothing set up to call just does nothing.
           onPress={() =>
             void Linking.openURL(`tel:${bowOperator.phone.replace(/\D/g, '')}`).catch(() => {})
           }

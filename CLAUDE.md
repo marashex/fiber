@@ -2,7 +2,7 @@
 
 # oneliner: working rules
 
-Olin College's version of Cornell's BearTrak. iOS and Android, Expo SDK 58, expo-router,
+Olin College's version of Cornell's BearTrak, as a website. Expo SDK 58 for web, expo-router,
 TypeScript. One line per place: is it open, when's the next shuttle, how far is it.
 
 Read README.md top to bottom before changing anything. It has every data source, what was
@@ -33,13 +33,13 @@ actually checked, the gotchas, the open questions and the "what's left" list.
 
 ## Location
 
-- Opt-in, foreground only, stays on the phone.
+- Opt-in, only while the page is open, stays in the browser.
 - Keep the OpenStreetMap credit wherever distances show.
 
 ## Design
 
 - Blue paper, navy ink, white cards, one signal color. Green text with a dot means "right
-  now" and nothing else. No yellow highlighter. Blue is the ground, never a signal. Liquid Glass on chips and pickers (iOS 26).
+  now" and nothing else. No yellow highlighter. Blue is the ground, never a signal.
 - Overpass. Interface copy is lowercase, proper names keep their capitals, one line per place.
 - See `src/constants/theme.ts`.
 - Extend the patterns that are there. Don't refactor working code to taste.
@@ -56,17 +56,17 @@ actually checked, the gotchas, the open questions and the "what's left" list.
 
 ## Done means
 
-Typecheck, lint, tests, expo-doctor and all three exports pass:
+Typecheck, lint, tests, expo-doctor and the web export pass:
 
     npm run typecheck
     npm run lint
     npm test
     npx expo-doctor
-    npx expo export --platform ios --platform android --platform web --output-dir /tmp/oneliner-export
+    npx expo export --platform web
 
 ## Ask first
 
-- Before pushing, sending anything, creating an account, spending money, accepting terms or
-  submitting to a store.
+- Before pushing, publishing the site, sending anything, creating an account, spending money
+  or accepting terms. Pushing to main publishes the site (see `.github/workflows/pages.yml`).
 - These decisions belong to the owner: whether Wellesley is in scope, what to do about "how
-  packed", the bundle identifier, who holds the store accounts, which icon.
+  packed", where the site is hosted, which icon.

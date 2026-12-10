@@ -1,4 +1,3 @@
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -21,9 +20,6 @@ type ChoicesProps<T extends string> = {
   /** A word in front that makes the choices read as a phrase: "from". */
   lead?: string;
 };
-
-// Checked once. Liquid Glass needs iOS 26. Everywhere else the track is a plain white pill.
-const glass = isLiquidGlassAvailable();
 
 /** Pick one of a few words, in one rounded track. The picked one is filled with ink. */
 export function Choices<T extends string>({ options, value, onChange, lead }: ChoicesProps<T>) {
@@ -59,13 +55,6 @@ export function Choices<T extends string>({ options, value, onChange, lead }: Ch
 
 function Track({ children }: { children: ReactNode }) {
   const theme = useTheme();
-  if (glass) {
-    return (
-      <GlassView isInteractive style={styles.track}>
-        {children}
-      </GlassView>
-    );
-  }
   return (
     <View
       style={[

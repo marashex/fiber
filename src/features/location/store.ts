@@ -1,11 +1,11 @@
 /**
- * Where the phone is, for the distances on the food and study tabs.
+ * Where the device is, for the distances on the food, gym and study tabs.
  *
- * The position never leaves the phone. It is only used here, to measure against the building
+ * The position never leaves the browser. It is only used here, to measure against the building
  * points in data/places.json.
  *
  * Nothing is asked for until the person taps the line that offers distances. After that the
- * permission is remembered by the phone, so distances show up on their own.
+ * permission is remembered by the browser, so distances show up on their own.
  *
  * One store for the whole app, so every tab shares one answer and one timer.
  */
@@ -18,7 +18,7 @@ import type { Point } from '@/lib/geo';
 export type LocationState =
   /** Have not looked yet. */
   | { status: 'checking' }
-  /** No permission. `canAsk` is false once the phone will not show the prompt again. */
+  /** No permission. `canAsk` is false once the browser will not show the prompt again. */
   | { status: 'off'; canAsk: boolean }
   /** Allowed, waiting for the first fix. */
   | { status: 'finding' }
@@ -84,8 +84,7 @@ let finding: Promise<void> | null = null;
  * Get a fix. Assumes permission is already granted.
  *
  * `asked` is true when the person just tapped to turn distances on. Then the screen says
- * it is looking straight away, and Android may offer to switch on better accuracy. A quiet
- * refresh does neither: it only speaks up if it is slow, and it never opens a dialog.
+ * it is looking straight away. A quiet refresh only speaks up if it is slow.
  */
 function find(asked = false): Promise<void> {
   if (finding) return finding;
@@ -103,10 +102,7 @@ function find(asked = false): Promise<void> {
       }).catch(() => null);
       if (recent) set(fromFix(recent));
       const fresh = await withTimeout(
-        Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.High,
-          mayShowUserSettingsDialog: asked,
-        }),
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
         FIX_TIMEOUT_MS
       );
       set(fromFix(fresh));

@@ -2,8 +2,10 @@
   "campus": "babson",
   "timezone": "America/New_York",
   "source": "Dine On Campus weekly schedule for the week of 2026-11-29, captured 2026-12-05",
+  "captured": "2026-12-05",
   "notes": [
-    "Fallback only. The app shows these hours when the live schedule does not load.",
+    "These are the only Babson dining hours the website shows. Dine On Campus does not let other websites read its schedule (no CORS header, checked 2026-12-10), so a browser cannot load it live. The site says these are saved usual hours.",
+    "Breaks and holidays are not in these hours. Recapture them when Babson's regular schedule changes.",
     "An end time at or before the start time means the place closes after midnight.",
     "Market at Olin Cafe and Shah's Halal were flagged as special hours that week."
   ],

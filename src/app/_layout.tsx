@@ -4,14 +4,10 @@ import { Overpass_700Bold } from '@expo-google-fonts/overpass/700Bold';
 import { Overpass_800ExtraBold } from '@expo-google-fonts/overpass/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
 
 import AppTabs from '@/components/app-tabs';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-
-SplashScreen.preventAutoHideAsync();
 
 const lightNavigation = {
   ...DefaultTheme,
@@ -30,14 +26,8 @@ export default function RootLayout() {
     Overpass_700Bold,
     Overpass_800ExtraBold,
   });
-  // If the fonts fail, carry on with the system font instead of a blank screen.
-  const ready = fontsLoaded || fontError != null;
-
-  useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
-
-  if (!ready) return null;
+  // If the fonts fail, carry on with the system font instead of a blank page.
+  if (!fontsLoaded && fontError == null) return null;
 
   return (
     <ThemeProvider value={scheme === 'dark' ? darkNavigation : lightNavigation}>

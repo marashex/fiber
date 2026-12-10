@@ -1,11 +1,11 @@
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Note } from '@/components/fine-print';
 import { PillButton } from '@/components/pill-button';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
 
-import { enableLocation } from './store';
+import { enableLocation, refreshLocation } from './store';
 import { useLocation } from './use-location';
 
 /**
@@ -29,12 +29,10 @@ export function LocationLine() {
           show how far away each place is
         </PillButton>
       ) : (
-        <View style={styles.stack}>
-          <Txt variant="small" color="muted">
-            location is off for this app, so there are no distances.
-          </Txt>
-          <SettingsLink />
-        </View>
+        <Txt variant="small" color="muted">
+          location is blocked for this site, so there are no distances. you can allow it in your
+          browser&apos;s site settings.
+        </Txt>
       );
 
     case 'finding':
@@ -46,20 +44,24 @@ export function LocationLine() {
 
     case 'rough':
       return (
-        <View style={styles.stack}>
-          <Txt variant="small" color="muted">
-            your phone is only sharing a rough location, which is too vague for distances. turn on
-            precise location to see them.
-          </Txt>
-          <SettingsLink />
-        </View>
+        <Txt variant="small" color="muted">
+          your browser is only sharing a rough location, which is too vague for distances.
+        </Txt>
       );
 
     case 'failed':
       return (
-        <Txt variant="small" color="muted">
-          couldn&apos;t find where you are. pull down to try again.
-        </Txt>
+        <View style={styles.stack}>
+          <Txt variant="small" color="muted">
+            couldn&apos;t find where you are.
+          </Txt>
+          <PillButton
+            onPress={() => void refreshLocation()}
+            hint="looks for your location again"
+            icon={{ ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' }}>
+            try again
+          </PillButton>
+        </View>
       );
   }
 }
@@ -73,22 +75,9 @@ export function DistanceNote() {
   if (location.status !== 'on') return null;
   return (
     <Note>
-      distances are straight lines from your phone to the middle of each building, not walking
+      distances are straight lines from you to the middle of each building, not walking
       routes. building positions © OpenStreetMap contributors.
     </Note>
-  );
-}
-
-function SettingsLink() {
-  // A browser has no settings screen to open.
-  if (Platform.OS === 'web') return null;
-  return (
-    <PillButton
-      onPress={() => void Linking.openSettings().catch(() => {})}
-      hint="opens this app's settings"
-      icon={{ ios: 'gearshape', android: 'settings', web: 'settings' }}>
-      open settings
-    </PillButton>
   );
 }
 

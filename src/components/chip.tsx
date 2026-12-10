@@ -1,4 +1,3 @@
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -14,9 +13,6 @@ type ChipProps = {
   /** What a screen reader says it does: "show only places that are open now". */
   hint: string;
 };
-
-// Checked once. Liquid Glass needs iOS 26. Everywhere else the chip is a plain outlined pill.
-const glass = isLiquidGlassAvailable();
 
 /** A small round toggle for a list: "open now", "nearest". */
 export function Chip({ label, on, onPress, hint }: ChipProps) {
@@ -35,26 +31,17 @@ export function Chip({ label, on, onPress, hint }: ChipProps) {
       accessibilityHint={hint}
       hitSlop={Spacing.one}
       style={({ pressed }) => pressed && styles.pressed}>
-      {glass ? (
-        <GlassView
-          isInteractive
-          tintColor={on ? theme.ink : undefined}
-          style={styles.chip}>
-          {text}
-        </GlassView>
-      ) : (
-        <View
-          style={[
-            styles.chip,
-            styles.outlined,
-            {
-              borderColor: on ? theme.ink : theme.rule,
-              backgroundColor: on ? theme.ink : theme.card,
-            },
-          ]}>
-          {text}
-        </View>
-      )}
+      <View
+        style={[
+          styles.chip,
+          styles.outlined,
+          {
+            borderColor: on ? theme.ink : theme.rule,
+            backgroundColor: on ? theme.ink : theme.card,
+          },
+        ]}>
+        {text}
+      </View>
     </Pressable>
   );
 }
