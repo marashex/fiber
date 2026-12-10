@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
 import { type CampusNow, campusNow, formatClock, monthDay } from '@/lib/time';
@@ -18,18 +19,20 @@ type HornSectionProps = {
 export function HornSection({ result, now, meters }: HornSectionProps) {
   if (!result) {
     return (
-      <View style={styles.section}>
+      <Card>
         <Txt variant="bodyStrong">Horn Library</Txt>
         <Txt variant="small" color="muted">
           loading hours
         </Txt>
-      </View>
+      </Card>
     );
   }
 
   return (
     <View style={styles.section}>
-      <LibraryCard place={result.place} now={now} meters={meters} showDays />
+      <Card>
+        <LibraryCard place={result.place} now={now} meters={meters} showDays />
+      </Card>
 
       {result.source === 'saved' && (
         <Txt variant="small">

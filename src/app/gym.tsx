@@ -1,5 +1,6 @@
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
@@ -27,12 +28,14 @@ export default function GymScreen() {
         <RefreshControl refreshing={false} onRefresh={refresh} tintColor={theme.muted} />
       }>
       <LocationLine />
-      <GymCard
-        place={place}
-        now={now}
-        meters={distance(place.spot)}
-        note={`Babson's ${lgracFullName}. open to Olin students with an Olin ID.`}
-      />
+      <Card>
+        <GymCard
+          place={place}
+          now={now}
+          meters={distance(place.spot)}
+          note={`Babson's ${lgracFullName}. open to Olin students with an Olin ID.`}
+        />
+      </Card>
       <View style={styles.notes}>
         <Txt variant="small" color="muted">
           hours are the ones Babson RecFit posts. RecFit doesn&apos;t post when break hours start

@@ -1,10 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Mark } from '@/components/mark';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
 import { formatDistance, type Spot } from '@/lib/geo';
 import { type Place, rowLine, type Status, statusAt } from '@/lib/hours';
+import { orderGroups } from '@/lib/order';
 import { type CampusNow, campusNow, formatClock } from '@/lib/time';
 import type { BabsonResult } from '@/sources/babson';
 import { spotRank } from '@/sources/places';
@@ -28,6 +30,10 @@ type BabsonListProps = {
   now: CampusNow;
   /** Meters from the phone to a spot. Undefined when there is nothing to measure. */
   distance: (spot: Spot | undefined) => number | undefined;
+  /** Show only places that are open right now. */
+  openOnly?: boolean;
+  /** Put the nearest building first, open or not. */
+  nearest?: boolean;
 };
 
 const byName = (a: Row, b: Row) => a.place.name.localeCompare(b.place.name);
@@ -41,20 +47,11 @@ const byOpenThenSoonest = (a: Row, b: Row) => {
   return first === second ? byName(a, b) : first - second;
 };
 
-/** From further than this, which building is nearest is noise. About five miles. */
-const NEARBY_METERS = 8_000;
-
-const bySteadyOrder = (a: Building, b: Building) => a.rank - b.rank || a.name.localeCompare(b.name);
-
-/** Buildings with something open first. Then the nearest, when you are close enough to care. */
-const byOpenThenNearest = (nearby: boolean) => (a: Building, b: Building) => {
-  if (a.open !== b.open) return a.open ? -1 : 1;
-  const [first, second] = [a.meters ?? Infinity, b.meters ?? Infinity];
-  if (nearby && first !== second) return first - second;
-  return bySteadyOrder(a, b);
-};
-
-function byBuilding(rows: Row[], distance: BabsonListProps['distance']): Building[] {
+function byBuilding(
+  rows: Row[],
+  distance: BabsonListProps['distance'],
+  nearest: boolean
+): Building[] {
   const buildings = new Map<string, Building>();
   for (const row of rows) {
     const spot = row.place.spot;
@@ -73,17 +70,20 @@ function byBuilding(rows: Row[], distance: BabsonListProps['distance']): Buildin
   }
   const list = [...buildings.values()];
   for (const building of list) building.rows.sort(byOpenThenSoonest);
-  const nearby = list.some(
-    (building) => building.meters != null && building.meters < NEARBY_METERS
-  );
-  return list.sort(byOpenThenNearest(nearby));
+  return orderGroups(list, { nearest });
 }
 
 /**
  * Every Babson place, one line each, grouped by the building it is in. The building line
  * says where, and how far when we know. Buildings with something open come first.
  */
-export function BabsonList({ result, now, distance }: BabsonListProps) {
+export function BabsonList({
+  result,
+  now,
+  distance,
+  openOnly = false,
+  nearest = false,
+}: BabsonListProps) {
   if (!result) {
     return (
       <View style={styles.section}>
@@ -96,7 +96,8 @@ export function BabsonList({ result, now, distance }: BabsonListProps) {
   }
 
   const rows = result.places.map((place) => ({ place, status: statusAt(place, now) }));
-  const buildings = byBuilding(rows, distance);
+  const shown = openOnly ? rows.filter((row) => row.status.open) : rows;
+  const buildings = byBuilding(shown, distance, nearest);
 
   return (
     <View style={styles.section}>
@@ -114,12 +115,12 @@ export function BabsonList({ result, now, distance }: BabsonListProps) {
       )}
 
       {buildings.map((building) => (
-        <View key={building.id} style={styles.building}>
+        <Card key={building.id}>
           <BuildingLine building={building} />
           {building.rows.map((row) => (
             <PlaceRow key={row.place.id} row={row} now={now} />
           ))}
-        </View>
+        </Card>
       ))}
 
       {result.source === 'live' && result.loadedAt != null && (
@@ -181,9 +182,6 @@ function PlaceRow({ row, now }: { row: Row; now: CampusNow }) {
 const styles = StyleSheet.create({
   section: {
     gap: Spacing.three,
-  },
-  building: {
-    gap: Spacing.two,
   },
   row: {
     flexDirection: 'row',

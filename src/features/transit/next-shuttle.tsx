@@ -1,8 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Mark } from '@/components/mark';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { type Board, type Departure, shuttleHeadline, unbrokenRuns } from '@/lib/shuttle';
 import { type CampusNow, formatClock, weekdayOf, weekdayShort } from '@/lib/time';
 
@@ -26,6 +28,7 @@ type NextShuttleProps = {
  * after that. Everything here is the timetable. Nothing knows where the bus really is.
  */
 export function NextShuttle({ board, now, leaves }: NextShuttleProps) {
+  const theme = useTheme();
   const { line, soon, kind } = shuttleHeadline(board, now);
   const next = board.upcoming[0];
   const today = next != null && next.at < 1440;
@@ -57,13 +60,32 @@ export function NextShuttle({ board, now, leaves }: NextShuttleProps) {
       )}
 
       {today && next.then.length > 0 && (
-        <View style={styles.stops}>
-          {next.then.map((call) => (
+        <Card style={styles.stops}>
+          {next.then.map((call, index) => (
             <View
               key={call.stop.id}
               style={styles.stop}
               accessible
               accessibilityLabel={`${call.stop.short}, ${formatClock(call.at)}`}>
+              {/* The route as a line with a dot per stop. Drawing only, so screen readers skip it. */}
+              <View style={styles.track} importantForAccessibility="no-hide-descendants">
+                <View
+                  style={[
+                    styles.segment,
+                    { backgroundColor: index === 0 ? 'transparent' : theme.muted },
+                  ]}
+                />
+                <View style={[styles.dot, { borderColor: theme.ink, backgroundColor: theme.card }]} />
+                <View
+                  style={[
+                    styles.segment,
+                    {
+                      backgroundColor:
+                        index === next.then.length - 1 ? 'transparent' : theme.muted,
+                    },
+                  ]}
+                />
+              </View>
               <Txt variant="small" style={styles.time}>
                 {formatClock(call.at)}
               </Txt>
@@ -72,7 +94,7 @@ export function NextShuttle({ board, now, leaves }: NextShuttleProps) {
               </Txt>
             </View>
           ))}
-        </View>
+        </Card>
       )}
     </View>
   );
@@ -123,11 +145,29 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   stops: {
-    gap: Spacing.one,
+    gap: 0,
   },
   stop: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.three,
+    minHeight: 32,
+  },
+  /** One stop's piece of the route line: half a line above the dot, half below. */
+  track: {
+    width: 12,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+  },
+  segment: {
+    flex: 1,
+    width: 2,
+  },
+  dot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
   },
   time: {
     minWidth: 64,

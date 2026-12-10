@@ -1,5 +1,6 @@
 import { RefreshControl } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { DistanceNote, LocationLine } from '@/features/location/location-line';
 import { refreshLocation } from '@/features/location/store';
@@ -30,12 +31,14 @@ export default function StudyScreen() {
         <RefreshControl refreshing={horn.refreshing} onRefresh={refresh} tintColor={theme.muted} />
       }>
       <LocationLine />
-      <LibraryCard
-        place={olin}
-        now={now}
-        meters={distance(olin.spot)}
-        note="keycard access around the clock, per library.olin.edu."
-      />
+      <Card>
+        <LibraryCard
+          place={olin}
+          now={now}
+          meters={distance(olin.spot)}
+          note="keycard access around the clock, per library.olin.edu."
+        />
+      </Card>
       <HornSection result={horn.result} now={now} meters={distance(horn.result?.place.spot)} />
       <DistanceNote />
     </Screen>

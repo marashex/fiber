@@ -31,6 +31,7 @@ Run `npm install` again whenever `package.json` changes.
 - **food**: works. The Olin Dining Hall gets the big line and today's meals. Babson gets one line per place, grouped by building, with the buildings that have something open first. Filter by campus at the top.
 - **transit**: works, from the timetable only. Pick Olin, Babson or Wellesley. It shows the next BOW shuttle, the stops it makes after that, and the rest of the day's departures. Nothing is tracked.
 - **study**: works. Olin Library (always open) and Babson's Horn Library (live hours, with today and tomorrow).
+- **layout** (2026-12-10, after BearTrak's structure, kept to oneliner's look): groups of rows sit on rounded cards. Food has two chips, "open now" (hides what is closed) and "nearest" (puts the nearest building first, and asks for location if it is off). On iOS 26 the chips use Liquid Glass through `expo-glass-effect`. Elsewhere they are outlined pills. The stops after the next shuttle are drawn as a line with a dot per stop.
 - **gym**: works, from posted hours only. Babson's LGRAC, with today's and tomorrow's hours and which schedule is on (term or break). See "Gym" below.
 - **distances**: food, gym and study name the building each place is in. Tap "show how far away each place is" and they also say how far it is from you. See "Location and distances" below.
 
@@ -46,11 +47,12 @@ Where things are:
 - `src/sources/`: one file per data source. Dining and library sources turn their data into the same `Place` shape.
 - `src/features/`: the pieces of each screen, plus `location/` for where the phone is.
 - `src/app/`: one file per tab. `src/components/app-tabs.tsx` is the tab bar.
+- `src/lib/order.ts`: which order the Babson buildings go in (open first, or nearest first).
 - `src/constants/theme.ts`: colors and type. Yellow means "right now" (a place that is open, a shuttle about to leave) and nothing else.
 
 Checked so far (2026-12-10): type-check, lint and 130 unit tests pass, Expo's doctor reports no issues, and the iOS, Android and web bundles build.
 
-Checked in the iOS simulator (iPhone 17, iOS 26.5, Expo Go), 2026-12-10: the app starts, the food tab shows Babson's live schedule (no fallback note), and with location granted and the simulator placed on Olin's campus, the food tab shows distances that match a hand calculation ("200 ft" to the Campus Center, "0.3 mi" to Trim Hall). The simulator uses the Mac's network, so this says the feed answers a Mac, not a phone. Permission was granted with `simctl`, so the prompt itself was not seen. The other tabs were not seen in the simulator, because nothing could tap there. The gym screen was looked at in a desktop browser.
+Checked in the iOS simulator (iPhone 17, iOS 26.5, Expo Go), 2026-12-10: the app starts, the food tab shows Babson's live schedule (no fallback note), and with location granted and the simulator placed on Olin's campus, the food tab shows distances that match a hand calculation ("200 ft" to the Campus Center, "0.3 mi" to Trim Hall). The simulator uses the Mac's network, so this says the feed answers a Mac, not a phone. Permission was granted with `simctl`, so the prompt itself was not seen. After the layout change, the transit tab was also seen in the simulator, with the stop line. The food tab's chips, and Liquid Glass in particular, were not seen on iOS, because nothing could tap there. All four tabs were looked at in a desktop browser, where the chips are outlined pills. In the browser, Babson's dining schedule does not load and the fallback note shows. LibCal does load there.
 
 Not confirmed: anything on a real phone. That covers the location prompt, distances on a phone, whether a phone can reach Babson's dining schedule and the library feed, and the fallback notes when it can't. When a feed can't be reached, the app shows saved hours and says so.
 

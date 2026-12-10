@@ -11,6 +11,8 @@ export const Colors = {
     ink: '#14181F',
     muted: '#6B7280',
     rule: '#E3E6EA',
+    /** A sheet of slightly darker paper under a group of rows. */
+    card: '#F4F5F7',
     highlighter: '#FFE14A',
     onHighlighter: '#14181F',
   },
@@ -19,6 +21,7 @@ export const Colors = {
     ink: '#F4F2EA',
     muted: '#9AA1AC',
     rule: '#2B313B',
+    card: '#1D232C',
     highlighter: '#FFE14A',
     onHighlighter: '#14181F',
   },
@@ -50,3 +53,8 @@ export const Spacing = {
 /** Room for the native tab bar, which floats over the content. */
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 560;
+
+/** Corner radius for cards and the sheet. Chips are fully round. */
+export const Radius = {
+  card: 20,
+} as const;
