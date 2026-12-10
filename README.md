@@ -2,15 +2,15 @@
 
 Olin's version of BearTrak. Everything on campus, one line each.
 
-Status: food, transit and study work. Gym is a placeholder. Data check done 2026-12-05. "Checked" below means the page or request was loaded that day. "Not confirmed" means not tested.
+Status: food, transit, gym and study work. Data check done 2026-12-05, gym dates added 2026-12-10. "Checked" below means the page or request was loaded that day. "Not confirmed" means not tested.
 
 ## What it does
 
 - **food**: is the dining hall open, at Olin and at Babson (filter by campus)
 - **transit**: the BOW shuttle, plus connections at Babson and Wellesley
-- **gym**: hours, and how packed it is
+- **gym**: Babson's LGRAC hours. How packed it is waits for a real source.
 - **study**: libraries
-- food and study say where each place is, and how far it is from you once location is on
+- food, gym and study say where each place is, and how far it is from you once location is on
 - ships on iOS and Android
 
 ## Run it
@@ -24,15 +24,15 @@ Then scan the QR code with Expo Go on a phone, or press `i` for the iOS simulato
 
 Other commands: `npm test`, `npm run typecheck`, `npm run lint`.
 
-Run `npm install` again whenever `package.json` changes. The latest change added `expo-location`, and `expo start` will not run until it is installed.
+Run `npm install` again whenever `package.json` changes.
 
 ## What's built
 
 - **food**: works. The Olin Dining Hall gets the big line and today's meals. Babson gets one line per place, grouped by building, with the buildings that have something open first. Filter by campus at the top.
 - **transit**: works, from the timetable only. Pick Olin, Babson or Wellesley. It shows the next BOW shuttle, the stops it makes after that, and the rest of the day's departures. Nothing is tracked.
 - **study**: works. Olin Library (always open) and Babson's Horn Library (live hours, with today and tomorrow).
-- **distances**: food and study name the building each place is in. Tap "show how far away each place is" and they also say how far it is from you. See "Location and distances" below.
-- **gym**: a placeholder screen that says what goes there first.
+- **gym**: works, from posted hours only. Babson's LGRAC, with today's and tomorrow's hours and which schedule is on (term or break). See "Gym" below.
+- **distances**: food, gym and study name the building each place is in. Tap "show how far away each place is" and they also say how far it is from you. See "Location and distances" below.
 
 Where things are:
 
@@ -40,6 +40,7 @@ Where things are:
 - `data/babson-dining.json`: Babson's usual hours, shown only when the live schedule fails to load.
 - `data/bow-shuttle.json`: the BOW timetable. Edit this when the schedule changes. Read its notes first.
 - `data/horn-library.json`: Horn Library's published calendar through June 2027, shown only when the live feed fails to load.
+- `data/gym.json`: LGRAC's two schedules and the dates each one applies. Read its notes first.
 - `data/places.json`: where the buildings are, and what the app calls them.
 - `src/lib/`: the open/closed logic, the shuttle logic, distances and the campus clock. Plain functions with tests.
 - `src/sources/`: one file per data source. Dining and library sources turn their data into the same `Place` shape.
@@ -47,9 +48,11 @@ Where things are:
 - `src/app/`: one file per tab. `src/components/app-tabs.tsx` is the tab bar.
 - `src/constants/theme.ts`: colors and type. Yellow means "right now" (a place that is open, a shuttle about to leave) and nothing else.
 
-Checked so far: type-check, lint and 118 unit tests pass, Expo's doctor reports no issues, and the iOS, Android and web bundles build, also from a clean install. The screens were looked at in a desktop browser only, with a fake clock, fake feeds and a fake location.
+Checked so far (2026-12-10): type-check, lint and 130 unit tests pass, Expo's doctor reports no issues, and the iOS, Android and web bundles build.
 
-Not confirmed: anything on a real phone. That covers the location prompt and the distances, whether a phone can reach Babson's dining schedule, and whether it can reach the library feed. When a feed can't be reached, the app shows saved hours and says so.
+Checked in the iOS simulator (iPhone 17, iOS 26.5, Expo Go), 2026-12-10: the app starts, the food tab shows Babson's live schedule (no fallback note), and with location granted and the simulator placed on Olin's campus, the food tab shows distances that match a hand calculation ("200 ft" to the Campus Center, "0.3 mi" to Trim Hall). The simulator uses the Mac's network, so this says the feed answers a Mac, not a phone. Permission was granted with `simctl`, so the prompt itself was not seen. The other tabs were not seen in the simulator, because nothing could tap there. The gym screen was looked at in a desktop browser.
+
+Not confirmed: anything on a real phone. That covers the location prompt, distances on a phone, whether a phone can reach Babson's dining schedule and the library feed, and the fallback notes when it can't. When a feed can't be reached, the app shows saved hours and says so.
 
 The app icon and splash screen are still Expo's placeholders.
 
@@ -64,7 +67,7 @@ The app icon and splash screen are still Expo's placeholders.
 | other shuttles | Babson, Wellesley | vendor tracker apps | no public feed found |
 | MBTA | n/a | MBTA V3 API | live, free key |
 | MWRTA Route 1 | Babson | static GTFS | schedule confirmed, realtime not |
-| gym hours | Babson (LGRAC) | RecFit portal text | static, two seasons |
+| gym hours | Babson (LGRAC) | RecFit portal text, dates from the academic calendar | hard-coded in `data/gym.json` |
 | gym crowding | any | nothing public | needs our own data |
 | library hours | Babson | LibCal JSON feed | live, saved calendar as fallback |
 | library hours | Olin | 24/7 keycard | one static line |
@@ -176,11 +179,18 @@ Hours, from the RecFit portal's public dashboard (https://babson.dserec.com/onli
 
 Do not scrape the athletics site's Facility Hours page. On Dec 5 it still showed summer hours with May-July dates.
 
-Plan: hard-code both schedules in `data/gym.json`, switch on the academic calendar, allow manual overrides.
+Built: both schedules are in `data/gym.json`, with the dates each applies and a list for one-off overrides.
+
+- RecFit does not say when break starts and ends. The dates come from Babson's 2026-27 academic calendar (checked 2026-12-10): https://www.babson.edu/registrar/academic-calendar/academic-calendar-2026-2027/ . Break runs from the day residence halls close (Sat Dec 19, 2026) to the day before they open for returning students (Sun Jan 17, 2027). That RecFit switches on those days is not confirmed.
+- Spring break (Mar 15 to 19, 2027) keeps school-year hours, because RecFit only names winter and summer break. Not confirmed.
+- Nothing is entered after Fri May 7, 2027, the last exam day. Summer break starts when residence halls close on May 8, but its end depends on the 2027-28 calendar, which is not out yet. Until it is added, the tab says "no hours for today".
+- Holidays and graduation weekend vary. The tab says so. Nothing is known about specific days, so there are no overrides yet.
+- On 2026-12-10 the RecFit dashboard could not be read by a script (it loads its text with a request that refused one). The hours are still the ones read on Dec 5. Recheck them in a browser.
+- The building point is Webster Center, the only building OpenStreetMap tags as a sports centre on Babson's campus. That the LGRAC is Webster Center is not confirmed.
 
 ### Olin: East Hall gym
 
-Small gym on the lower level of East Hall. No published hours found.
+Small gym on the lower level of East Hall. No published hours found, so it is not in the app. Its building point is in `data/places.json`, ready for when there are hours.
 
 ### How packed: nothing public
 
@@ -229,8 +239,8 @@ Built: Olin Library and Horn Library.
 
 In rough order:
 
-1. Run it on a real phone. The transit and study tabs and the distances never have been. Check the location prompt and the distances, and that the phone can reach both feeds (Dine On Campus and LibCal).
-2. Gym tab. The hours for Babson's LGRAC are under "Gym" above. Put them in `data/gym.json` the way the dining hours are done. There is no crowd data, so leave "how packed" out until there is a real source.
+1. Run it on a real phone. Only the food tab has been seen on a simulator so far. Check the location prompt and the distances, and that the phone can reach both feeds (Dine On Campus and LibCal).
+2. Gym tab: built for LGRAC. Still open: East Hall hours, summer 2027 dates, holiday hours, and a recheck of RecFit's hours in a browser. There is no crowd data, so "how packed" stays out until there is a real source.
 3. App icon and splash screen. Both are still Expo's placeholders.
 4. Build setup. `app.json` has no iOS bundle identifier or Android package name yet, and there is no EAS build profile.
 5. Store accounts. See "Shipping on both stores". Nothing ships until that is decided.
