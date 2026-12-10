@@ -2,7 +2,8 @@ import { Platform } from 'react-native';
 
 /**
  * The whole look is paper, ink, and one highlighter.
- * Yellow means "open right now" and nothing else. Do not spend it on decoration.
+ * Yellow means "right now": a place that is open, a shuttle about to leave. Nothing else.
+ * Do not spend it on decoration.
  */
 export const Colors = {
   light: {

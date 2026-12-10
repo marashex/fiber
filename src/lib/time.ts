@@ -90,6 +90,27 @@ export function weekdayShort(weekday: number): string {
   return WEEKDAY_SHORT[((weekday % 7) + 7) % 7];
 }
 
+const MONTH_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+/** "2026-12-18" to "Dec 18". */
+export function monthDay(date: string): string {
+  const [, month, day] = date.split('-').map(Number);
+  return `${MONTH_SHORT[month - 1]} ${day}`;
+}
+
 /** "07:30" to 450. "24:00" is allowed and means the end of the day. */
 export function parseClock(clock: string): number {
   const [hours, minutes] = clock.split(':').map(Number);

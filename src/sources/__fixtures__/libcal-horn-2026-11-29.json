@@ -1,0 +1,629 @@
+{
+ "locations": [
+  {
+   "lid": 10703,
+   "name": "Horn Library",
+   "category": "library",
+   "desc": "",
+   "url": "https://libguides.babson.edu/horn-library",
+   "contact": "",
+   "lat": "",
+   "long": "",
+   "color": "#000000",
+   "fn": "",
+   "weeks": [
+    {
+     "Sunday": {
+      "date": "2026-11-29",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "12pm",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "12pm - 2am"
+     },
+     "Monday": {
+      "date": "2026-11-30",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "7:30am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "7:30am - 2am"
+     },
+     "Tuesday": {
+      "date": "2026-12-01",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "7:30am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "7:30am - 2am"
+     },
+     "Wednesday": {
+      "date": "2026-12-02",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "7:30am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "7:30am - 2am"
+     },
+     "Thursday": {
+      "date": "2026-12-03",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "7:30am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "7:30am - 2am"
+     },
+     "Friday": {
+      "date": "2026-12-04",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "7:30am",
+         "to": "9pm"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "7:30am - 9pm"
+     },
+     "Saturday": {
+      "date": "2026-12-05",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "10am",
+         "to": "9pm"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "10am - 9pm"
+     }
+    },
+    {
+     "Sunday": {
+      "date": "2026-12-06",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "10am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "10am - 2am"
+     },
+     "Monday": {
+      "date": "2026-12-07",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 2am"
+     },
+     "Tuesday": {
+      "date": "2026-12-08",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 2am"
+     },
+     "Wednesday": {
+      "date": "2026-12-09",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 2am"
+     },
+     "Thursday": {
+      "date": "2026-12-10",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 2am"
+     },
+     "Friday": {
+      "date": "2026-12-11",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "12am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 12am"
+     },
+     "Saturday": {
+      "date": "2026-12-12",
+      "times": {
+       "status": "24hours",
+       "currently_open": false
+      },
+      "rendered": "24 Hours"
+     }
+    },
+    {
+     "Sunday": {
+      "date": "2026-12-13",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "12am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "12am - 2am"
+     },
+     "Monday": {
+      "date": "2026-12-14",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 2am"
+     },
+     "Tuesday": {
+      "date": "2026-12-15",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 2am"
+     },
+     "Wednesday": {
+      "date": "2026-12-16",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "2am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 2am"
+     },
+     "Thursday": {
+      "date": "2026-12-17",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "2am",
+         "to": "12am"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "2am - 12am"
+     },
+     "Friday": {
+      "date": "2026-12-18",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "12am",
+         "to": "9pm"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "12am - 9pm"
+     },
+     "Saturday": {
+      "date": "2026-12-19",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "10am",
+         "to": "6pm"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "10am - 6pm"
+     }
+    },
+    {
+     "Sunday": {
+      "date": "2026-12-20",
+      "times": {
+       "status": "closed",
+       "currently_open": false
+      },
+      "rendered": "Closed"
+     },
+     "Monday": {
+      "date": "2026-12-21",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "8:30am",
+         "to": "4:30pm"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "8:30am - 4:30pm"
+     },
+     "Tuesday": {
+      "date": "2026-12-22",
+      "times": {
+       "status": "open",
+       "hours": [
+        {
+         "from": "8:30am",
+         "to": "4:30pm"
+        }
+       ],
+       "currently_open": false
+      },
+      "rendered": "8:30am - 4:30pm"
+     },
+     "Wednesday": {
+      "date": "2026-12-23",
+      "times": {
+       "status": "closed",
+       "currently_open": false
+      },
+      "rendered": "Closed"
+     },
+     "Thursday": {
+      "date": "2026-12-24",
+      "times": {
+       "status": "closed",
+       "currently_open": false
+      },
+      "rendered": "Closed"
+     },
+     "Friday": {
+      "date": "2026-12-25",
+      "times": {
+       "status": "closed",
+       "currently_open": false
+      },
+      "rendered": "Closed"
+     },
+     "Saturday": {
+      "date": "2026-12-26",
+      "times": {
+       "status": "closed",
+       "currently_open": false
+      },
+      "rendered": "Closed"
+     }
+    }
+   ]
+  },
+  {
+   "lid": 11056,
+   "name": "Research Help:",
+   "category": "department",
+   "desc": "",
+   "url": "",
+   "contact": "",
+   "lat": "",
+   "long": "",
+   "color": "#000000",
+   "fn": "",
+   "parent_lid": 10703,
+   "weeks": [
+    {
+     "Sunday": {
+      "date": "2026-11-29",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Monday": {
+      "date": "2026-11-30",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Tuesday": {
+      "date": "2026-12-01",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Wednesday": {
+      "date": "2026-12-02",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Thursday": {
+      "date": "2026-12-03",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Friday": {
+      "date": "2026-12-04",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Saturday": {
+      "date": "2026-12-05",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     }
+    },
+    {
+     "Sunday": {
+      "date": "2026-12-06",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Monday": {
+      "date": "2026-12-07",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Tuesday": {
+      "date": "2026-12-08",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Wednesday": {
+      "date": "2026-12-09",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Thursday": {
+      "date": "2026-12-10",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Friday": {
+      "date": "2026-12-11",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Saturday": {
+      "date": "2026-12-12",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     }
+    },
+    {
+     "Sunday": {
+      "date": "2026-12-13",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Monday": {
+      "date": "2026-12-14",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Tuesday": {
+      "date": "2026-12-15",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Wednesday": {
+      "date": "2026-12-16",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Thursday": {
+      "date": "2026-12-17",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Friday": {
+      "date": "2026-12-18",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Saturday": {
+      "date": "2026-12-19",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     }
+    },
+    {
+     "Sunday": {
+      "date": "2026-12-20",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Monday": {
+      "date": "2026-12-21",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Tuesday": {
+      "date": "2026-12-22",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Wednesday": {
+      "date": "2026-12-23",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Thursday": {
+      "date": "2026-12-24",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Friday": {
+      "date": "2026-12-25",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     },
+     "Saturday": {
+      "date": "2026-12-26",
+      "times": {
+       "status": "not-set",
+       "currently_open": false
+      },
+      "rendered": ""
+     }
+    }
+   ]
+  }
+ ]
+}

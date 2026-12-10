@@ -12,6 +12,7 @@
 import snapshot from '../../data/babson-dining.json';
 import type { Day, Place, Span } from '../lib/hours';
 import { addDays, type CampusNow, parseClock, WEEKDAY_KEYS, weekdayOf } from '../lib/time';
+import { babsonSpot } from './places';
 
 const API = 'https://apiv4.dineoncampus.com';
 const SITE_ID = '5755b9bc90975be6911bdde5';
@@ -44,6 +45,8 @@ export type ApiLocation = {
   type?: string;
   active?: boolean;
   is_building?: boolean;
+  /** Which building entry this place sits in. Buildings come in the same list. */
+  building_id?: string | null;
   week?: ApiDay[];
 };
 
@@ -66,17 +69,35 @@ function spansFromApiDay(day: ApiDay): Span[] {
   });
 }
 
-/** Turn one or more weekly responses into places. Buildings are containers, not places to eat. */
+const isBuilding = (location: ApiLocation) => location.type === 'building' || location.is_building;
+
+/**
+ * Turn one or more weekly responses into places. Buildings are containers, not places to eat,
+ * so they are not listed. They only say where each place is.
+ */
 export function placesFromApi(weeks: ApiWeek[]): Place[] {
+  const buildingNames = new Map<string, string>();
+  for (const week of weeks) {
+    for (const location of week.theLocations ?? []) {
+      if (location?.id && location.name && isBuilding(location)) {
+        buildingNames.set(location.id, location.name);
+      }
+    }
+  }
+
   const byId = new Map<string, Place>();
   for (const week of weeks) {
     for (const location of week.theLocations ?? []) {
       if (!location?.id || !location.name) continue;
-      if (location.type === 'building' || location.is_building || location.active === false) continue;
+      if (isBuilding(location) || location.active === false) continue;
+      const buildingId = location.building_id ?? undefined;
       const place = byId.get(location.id) ?? {
         id: location.id,
         name: location.name,
         campus: 'babson' as const,
+        spot: buildingId
+          ? babsonSpot({ id: buildingId, name: buildingNames.get(buildingId) })
+          : undefined,
         days: [] as Day[],
       };
       for (const day of location.week ?? []) {
@@ -96,6 +117,8 @@ type SnapshotPeriod = { start: string; end: string };
 type SnapshotLocation = {
   id: string;
   name: string;
+  /** The building, as the feed named it when the snapshot was taken. */
+  building?: string;
   hours: Record<(typeof WEEKDAY_KEYS)[number], SnapshotPeriod[]>;
 };
 
@@ -115,7 +138,13 @@ export function placesFromSnapshot(now: CampusNow): Place[] {
         }),
       });
     }
-    return { id: location.id, name: location.name, campus: 'babson' as const, days };
+    return {
+      id: location.id,
+      name: location.name,
+      campus: 'babson' as const,
+      spot: location.building ? babsonSpot({ name: location.building }) : undefined,
+      days,
+    };
   });
 }
 
@@ -148,7 +177,8 @@ async function fetchWeek(date: string): Promise<ApiWeek> {
     );
     if (!response.ok) throw new Error(`Dine On Campus answered ${response.status}`);
     const body = (await response.json()) as ApiWeek;
-    if (!Array.isArray(body?.theLocations)) throw new Error('Dine On Campus sent an unexpected shape');
+    if (!Array.isArray(body?.theLocations))
+      throw new Error('Dine On Campus sent an unexpected shape');
     return body;
   } finally {
     clearTimeout(timer);
@@ -165,7 +195,10 @@ function datesToFetch(now: CampusNow): string[] {
 
 let cache: { date: string; at: number; places: Place[] } | null = null;
 
-export async function loadBabson(now: CampusNow, options: { force?: boolean } = {}): Promise<BabsonResult> {
+export async function loadBabson(
+  now: CampusNow,
+  options: { force?: boolean } = {}
+): Promise<BabsonResult> {
   const age = cache ? Date.now() - cache.at : Infinity;
   const sameDay = cache?.date === now.date;
   if (cache && sameDay && age < (options.force ? MIN_REFETCH_MS : FRESH_MS)) {

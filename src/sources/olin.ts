@@ -12,6 +12,7 @@
 import raw from '../../data/olin-dining.json';
 import type { Day, Place, Span } from '../lib/hours';
 import { addDays, type CampusNow, parseClock, WEEKDAY_KEYS, weekdayOf } from '../lib/time';
+import { spot } from './places';
 
 export type RawPeriod = { meal: string; start: string; end: string };
 export type RawOverride = { date: string; closed?: boolean; periods?: RawPeriod[]; note?: string };
@@ -43,5 +44,11 @@ export function olinDiningHall(now: CampusNow): Place {
     const date = addDays(now.date, offset);
     days.push({ date, spans: periodsOn(date).map(toSpan) });
   }
-  return { id: 'olin-dining-hall', name: raw.location, campus: 'olin', days };
+  return {
+    id: 'olin-dining-hall',
+    name: raw.location,
+    campus: 'olin',
+    spot: spot('olin-campus-center'),
+    days,
+  };
 }

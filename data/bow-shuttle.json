@@ -1,0 +1,49 @@
+{
+  "name": "BOW shuttle",
+  "timezone": "America/New_York",
+  "operator": "JFK Transportation",
+  "phone": "508-653-4500",
+  "source": "Wellesley College's shuttle page, https://www.wellesley.edu/about-us/offices-departments/transportation/shuttle-bus-schedule#bow, read 2026-12-05",
+  "notes": [
+    "The page has no effective date and says nothing about breaks or holidays, so this file cannot tell when the shuttle is not running.",
+    "No Sunday service. The page says Monday through Saturday.",
+    "Saturday: the page gives only the span, 3:10 pm to 11:40 pm. The trips listed here come from Babson's AY 2025-26 PDF, which starts and ends at those times: https://www.babson.edu/media/babson/assets/isss/AY-2025-2026-BOW-Shuttle-Schedule.pdf",
+    "Late weekday trips: the page labels them Tuesday and Thursday evenings only. Babson's AY 2025-26 PDF heads them Thursdays and Fridays only. This file follows Wellesley's page.",
+    "Every trip takes the same 27 minutes around the loop, so each stop is a fixed number of minutes (offset) after the trip leaves the Wellesley Campus Center.",
+    "Departures are when a trip leaves the Wellesley Campus Center. Gaps in them are the breaks marked BREAK in the published table.",
+    "A run's caveat is shown on the transit tab on the days that run applies. Delete it once the times are confirmed."
+  ],
+  "stops": [
+    { "id": "wellesley-campus-center", "name": "Wellesley Campus Center", "short": "Wellesley, Campus Center", "campus": "wellesley", "offset": 0 },
+    { "id": "wellesley-founders", "name": "Founders Parking Lot Gates", "short": "Wellesley, Founders lot gates", "campus": "wellesley", "offset": 2 },
+    { "id": "olin-east-hall", "name": "Olin East Hall", "short": "Olin, East Hall", "campus": "olin", "offset": 12 },
+    { "id": "babson-hollister", "name": "Babson Hollister Parking Lot", "short": "Babson, Hollister lot", "campus": "babson", "offset": 15 },
+    { "id": "wellesley-founders-return", "name": "Founders Parking Lot Gates", "short": "Wellesley, Founders lot gates", "campus": "wellesley", "offset": 25 },
+    { "id": "wellesley-campus-center-return", "name": "Wellesley Campus Center", "short": "Wellesley, Campus Center", "campus": "wellesley", "offset": 27 }
+  ],
+  "runs": [
+    {
+      "days": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+      "departures": [
+        "07:40", "08:10", "08:40", "09:10", "09:40",
+        "10:40", "11:10", "11:40", "12:10",
+        "13:40", "14:10", "14:40", "15:10",
+        "16:10", "16:40", "17:10", "17:40", "18:10", "18:40",
+        "19:40", "20:10", "20:40", "21:10"
+      ]
+    },
+    {
+      "days": ["tuesday", "thursday"],
+      "caveat": "the last three trips of the day run on tuesdays and thursdays only, per wellesley's page. babson's 2025-26 timetable says thursdays and fridays.",
+      "departures": ["21:40", "22:10", "22:40"]
+    },
+    {
+      "days": ["saturday"],
+      "caveat": "saturday's trip times are from babson's 2025-26 timetable. wellesley's page only gives the first and last, which match.",
+      "departures": [
+        "15:10", "15:40", "16:10", "16:40", "17:10", "17:40", "18:10", "18:40",
+        "20:10", "20:40", "21:10", "21:40", "22:10", "22:40", "23:10", "23:40"
+      ]
+    }
+  ]
+}

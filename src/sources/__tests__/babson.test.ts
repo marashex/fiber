@@ -79,7 +79,9 @@ describe('reading the Dine On Campus response', () => {
 describe('the bundled usual hours', () => {
   it('covers the same 16 places', () => {
     const usual = placesFromSnapshot(at('2026-12-05', '12:00'));
-    expect(usual.map((place) => place.name).sort()).toEqual(places.map((place) => place.name).sort());
+    expect(usual.map((place) => place.name).sort()).toEqual(
+      places.map((place) => place.name).sort()
+    );
   });
 
   it('gives the same answers as the live data it was captured from', () => {
@@ -87,7 +89,7 @@ describe('the bundled usual hours', () => {
       ['Trim Dining Hall', '2026-12-03', '12:30'],
       ["Sal's Pizza", '2026-12-04', '01:00'],
       ["Roger's Pub & Grille", '2026-12-02', '23:00'],
-      ['Baked Xpress', '2026-12-05', '01:15'],
+      ['Baked Xpress', '2026-12-02', '01:15'],
       ['Smoothie Lab', '2026-12-02', '15:59'],
       ['Smoothie Lab', '2026-12-02', '16:00'],
     ];
@@ -95,6 +97,15 @@ describe('the bundled usual hours', () => {
       const usual = placesFromSnapshot(at(date, clock));
       expect(line(name, date, clock, usual)).toBe(line(name, date, clock));
     }
+  });
+
+  it('knows what comes after Saturday, which one week of live data does not', () => {
+    // Baked Xpress is open around the clock Monday to Saturday and closed on Sunday.
+    // One week of live data ends on Saturday, so at 1:15am it cannot name a closing time.
+    expect(line('Baked Xpress', '2026-12-05', '01:15')).toBe('open 24 hours');
+    // The usual hours know Sunday is closed. On Saturdays the app loads next week for the same reason.
+    const usual = placesFromSnapshot(at('2026-12-05', '01:15'));
+    expect(line('Baked Xpress', '2026-12-05', '01:15', usual)).toBe('until midnight');
   });
 
   it('can always find the next opening, because it repeats every week', () => {

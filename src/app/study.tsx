@@ -1,11 +1,43 @@
-import { NotBuilt } from '@/components/not-built';
+import { RefreshControl } from 'react-native';
+
+import { Screen } from '@/components/screen';
+import { DistanceNote, LocationLine } from '@/features/location/location-line';
+import { refreshLocation } from '@/features/location/store';
+import { useDistance } from '@/features/location/use-location';
+import { HornSection } from '@/features/study/horn-section';
+import { LibraryCard } from '@/features/study/library-card';
+import { useHorn } from '@/features/study/use-study';
+import { useCampusNow } from '@/hooks/use-campus-now';
+import { useTheme } from '@/hooks/use-theme';
+import { olinLibrary } from '@/sources/libraries';
 
 export default function StudyScreen() {
+  const theme = useTheme();
+  const now = useCampusNow();
+  const horn = useHorn(now.date);
+  const distance = useDistance();
+  const olin = olinLibrary(now);
+
+  const refresh = () => {
+    void refreshLocation();
+    void horn.refresh();
+  };
+
   return (
-    <NotBuilt
+    <Screen
       title="study"
-      missing="no library hours yet"
-      next="first up: horn library at babson. the olin library is always open to keycards."
-    />
+      refreshControl={
+        <RefreshControl refreshing={horn.refreshing} onRefresh={refresh} tintColor={theme.muted} />
+      }>
+      <LocationLine />
+      <LibraryCard
+        place={olin}
+        now={now}
+        meters={distance(olin.spot)}
+        note="keycard access around the clock, per library.olin.edu."
+      />
+      <HornSection result={horn.result} now={now} meters={distance(horn.result?.place.spot)} />
+      <DistanceNote />
+    </Screen>
   );
 }
