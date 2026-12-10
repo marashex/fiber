@@ -23,7 +23,7 @@ Needs Node 22.13 or newer (24.3+ also works).
     npm install
     npm start
 
-Then open http://localhost:8081/ . The dev server serves the site at the root. Only the built site lives under `/oneliner/` (see "Hosting"). Opening `/oneliner/` on the dev server shows "Unmatched Route".
+Then open http://localhost:8081/ . The dev server serves the site at the root. Only the built site lives under `/fiber/` (see "Hosting"). Opening `/fiber/` on the dev server shows "Unmatched Route".
 
 Other commands: `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`, which writes the finished site to `dist/`.
 
@@ -31,12 +31,12 @@ Run `npm install` again whenever `package.json` changes.
 
 ## Hosting
 
-GitHub Pages, from this repo. `.github/workflows/pages.yml` runs the type-check, lint and tests on every push to `main`, builds the site, and publishes it. The address will be https://rcyaon.github.io/oneliner/ .
+GitHub Pages, from this repo. `.github/workflows/pages.yml` runs the type-check, lint and tests on every push to `main`, builds the site, and publishes it. The address is https://marashex.github.io/fiber/ .
 
-One-time setup, done by the repo owner: in the repo's Settings, under Pages, set Source to "GitHub Actions". Not done yet, and nothing has been published.
+One-time setup, done by the repo owner: in the repo's Settings, under Pages, set Source to "GitHub Actions". Checked on 2026-12-10: Pages is on, but Source is still "Deploy from a branch", so every push to `main` also runs GitHub's own branch build, and the two deploys race. Until Source is switched, the address can end up showing the repo's files instead of the site.
 
-- `app.json` sets `experiments.baseUrl` to `/oneliner`, because a GitHub Pages project site lives under the repo's name. Change it if the site moves to its own domain.
-- The site is a single page. GitHub Pages answers unknown paths with `404.html`, so the workflow copies `index.html` there, and a link like `/oneliner/transit` still opens the right tab.
+- `app.json` sets `experiments.baseUrl` to `/fiber`, because a GitHub Pages project site lives under the repo's name. Change it if the site moves to its own domain.
+- The site is a single page. GitHub Pages answers unknown paths with `404.html`, so the workflow copies `index.html` there, and a link like `/fiber/transit` still opens the right tab.
 - Checked locally on 2026-12-10: the built site, served from a folder named `oneliner` with that `404.html`, opens every tab from its own address.
 
 ## What's built

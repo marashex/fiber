@@ -9,7 +9,7 @@
     },
     "plugins": ["expo-router"],
     "experiments": {
-      "baseUrl": "/oneliner",
+      "baseUrl": "/fiber",
       "typedRoutes": true,
       "reactCompiler": true
     }

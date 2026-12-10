@@ -31,7 +31,7 @@ jobs:
       - run: npm test
       - run: npx expo export --platform web
       # GitHub Pages serves 404.html for any path it doesn't have, so links like
-      # /oneliner/transit load the site and the router takes it from there.
+      # /fiber/transit load the site and the router takes it from there.
       - run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
