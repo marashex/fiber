@@ -20,7 +20,7 @@ Needs Node 22.13 or newer (24.3+ also works).
     npm install
     npm start
 
-Then open the address it prints. The site lives under `/oneliner/` (see "Hosting"), so locally that is http://localhost:8081/oneliner/ .
+Then open http://localhost:8081/ . The dev server serves the site at the root. Only the built site lives under `/oneliner/` (see "Hosting"). Opening `/oneliner/` on the dev server shows "Unmatched Route".
 
 Other commands: `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`, which writes the finished site to `dist/`.
 
