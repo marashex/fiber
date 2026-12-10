@@ -10,6 +10,10 @@ function render(){
   $('status').textContent=st==='ok'?`Watching · checked ${lc}`:st==='signin'?'Sign in to Olin SharePoint in Chrome, then Check now':st?`Problem: ${st}`:'Starting…';
   $('ignoreAD').checked=S.ignoreAllDay!==false;if(!$('diag').open)renderDiag();
   $('redir').value=chrome.identity.getRedirectURL();
+  if(document.activeElement.id!=='ghRepo')$('ghRepo').value=S.ghRepo||'';
+  if(document.activeElement.id!=='ghBranch')$('ghBranch').value=S.ghBranch||'';
+  $('ghToken').placeholder=S.ghToken?'saved (paste a new one to replace it)':'github_pat_…';
+  $('pubmsg').textContent=!S.ghToken?'Not publishing.':S.pubStatus==='ok'?`Published ${new Date(S.pubAt).toLocaleTimeString()}`:S.pubStatus?`Problem: ${S.pubStatus}`:'Not published yet.';
   if(document.activeElement.id!=='clientId')$('clientId').value=S.clientId||'';
   $('calchip').textContent=S.msConnected?(S.calStatus&&S.calStatus!=='ok'?'Outlook: '+S.calStatus:'Outlook connected ✓'):(S.icsUrl||(S.events||[]).length?'Calendar: ICS':'Connect Outlook');
   const star=S.starred||{},ev=S.events||[],dur=S.durMin||60;
@@ -90,3 +94,10 @@ $('copyAll').onclick=async()=>{try{
   const book=await parseWorkbook(await grabSheet());
   const txt=book.map(b=>`=== TAB: ${b.name} ===\n`+b.rows.map((r,i)=>`${i+1}\t`+r.join('\t')).join('\n')+'\n'+Object.entries(b.rows.links||{}).map(([k,v])=>`LINK r${+k.split(',')[0]+1}c${+k.split(',')[1]+1}: ${v}`).join('\n')).join('\n\n');
   await navigator.clipboard.writeText(txt);$('dbgmsg').textContent=`Copied ${txt.length} characters ✓`;}catch(e){$('dbgmsg').textContent=e.message;}};
+
+$('pubSave').onclick=async()=>{
+  const tok=$('ghToken').value.trim();
+  await chrome.storage.local.set({ghRepo:$('ghRepo').value.trim()||'marashex/fiber',ghBranch:$('ghBranch').value.trim()||'shop-feed',...(tok?{ghToken:tok}:{})});
+  $('ghToken').value='';$('pubmsg').textContent='Publishing…';await chrome.runtime.sendMessage('publish');
+};
+$('pubStop').onclick=()=>chrome.storage.local.set({ghToken:null,pubStatus:null,pubAt:null,pubHash:null});

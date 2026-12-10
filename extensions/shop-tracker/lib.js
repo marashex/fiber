@@ -58,6 +58,9 @@ async function parseWorkbook(buf){
 const serialToDate=n=>{const d=new Date(Math.round((n-25569)*864e5));return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes());};
 function minutes(str){ // "2pm", "14:30", "2:00 PM", or Excel fraction
   if(/^0?\.\d+$|^0$|^1$/.test(str)&&str!=='')return Math.round(parseFloat(str)*1440);
+  return clock(str);
+}
+function clock(str){ // like minutes, without Excel fractions: the 1 in "1-3pm" is 1pm, not a whole day
   const m=/(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?/i.exec(str||'');if(!m)return null;
   let h=+m[1];const mi=+(m[2]||0),ap=(m[3]||'').toLowerCase();
   if(ap.startsWith('p')&&h<12)h+=12;if(ap.startsWith('a')&&h===12)h=0;return h*60+mi;
@@ -87,7 +90,7 @@ function toTrainings(rows,cfg={},sheetName=''){
   if(c.name===c.type)c.name=-1;
   for(const k of['name','date','time','avail','type'])if(cfg[k]!==undefined&&cfg[k]!=='')c[k]=+cfg[k];
   const sign=H.map((h,j)=>SIGN_RE.test(h)&&![c.name,c.date,c.time,c.end,c.avail,c.type].includes(j)?j:-1).filter(j=>j>=0);
-  const meta={hi,headers:hdrs,c,sign},lc=c.date>=0?c.date:0;
+  const meta={hi,headers:hdrs,c,sign,whoIsTrainer:wi>=0&&c.name===wi},lc=c.date>=0?c.date:0;
   // links per row (hyperlinks + bare URLs)
   const byRow={},LK=rows.links||{};
   for(const k in LK){const [i,j]=k.split(',');(byRow[i]=byRow[i]||[]).push([+j,LK[k]]);}
@@ -121,7 +124,7 @@ function toTrainings(rows,cfg={},sheetName=''){
     const endTxt=c.end>=0?texts[c.end]||'':'';
     if(/^0?\.\d+$/.test(endTxt))em=Math.round(+endTxt*1440);else if(endTxt){const e2=minutes(endTxt);if(e2!==null)em=e2;}
     if(/^0?\.\d+$/.test(timeTxt)){sm=minutes(timeTxt);timeTxt=fmtMin(sm)+(em!==null?' – '+fmtMin(em):'');}
-    else if(timeTxt){const parts=timeTxt.split(/\s*(?:-|–|—|to)\s*/i),a=minutes(parts[0]),b2=parts[1]?minutes(parts[1]):null;
+    else if(timeTxt){const parts=timeTxt.split(/\s*(?:-|–|—|to)\s*/i),a=clock(parts[0]),b2=parts[1]?clock(parts[1]):null;
       if(a!==null){sm=a;if(b2!==null){em=b2;if(/pm/i.test(parts[1])&&!/am|pm/i.test(parts[0])&&sm+720<=em)sm+=720;}}}
     else if(sm!==null)timeTxt=fmtMin(sm)+(em!==null?' – '+fmtMin(em):'');
     const start=sm!==null?day.getTime()+sm*6e4:null,end=start&&em!==null?day.getTime()+em*6e4:null;
@@ -129,18 +132,37 @@ function toTrainings(rows,cfg={},sheetName=''){
     const cap=+cfg.cap||sign.length||1,tok=x=>x.split(/[,;\n]|\band\b|&/i).filter(s=>s.trim()).length;
     const cells=sign.length?sign.map(j=>texts[j]):texts.filter((x,j)=>x&&j!==c.name&&j!==c.date&&j!==c.time&&j!==c.end&&j!==c.type&&!/^https?:\/\//.test(x));
     const filled=cells.reduce((a,x)=>a+(x?tok(x):0),0);
-    let availTxt=c.avail>=0?texts[c.avail]||'':'',open;
-    if(rule==='empty_open'){open=!availTxt;availTxt=String(open?cap:0);}
-    else if(rule==='filled_open'){open=!!availTxt;availTxt=String(open?cap:0);}
-    else if(c.avail>=0&&availTxt){const n=parseFloat(availTxt);open=!isNaN(n)&&/^\s*-?\d/.test(availTxt)?n>0:!/full|closed|none|waitlist|taken|no\b/i.test(availTxt);}
-    else{const sp=Math.max(0,cap-filled);open=sp>0;availTxt=String(sp);}
+    let availTxt=c.avail>=0?texts[c.avail]||'':'',open,spots=null;
+    if(rule==='empty_open'){open=!availTxt;spots=open?cap:0;availTxt=String(spots);}
+    else if(rule==='filled_open'){open=!!availTxt;spots=open?cap:0;availTxt=String(spots);}
+    else if(c.avail>=0&&availTxt){const n=parseFloat(availTxt),num=!isNaN(n)&&/^\s*-?\d/.test(availTxt);open=num?n>0:!/full|closed|none|waitlist|taken|no\b/i.test(availTxt);if(num)spots=Math.max(0,n);}
+    else{const sp=Math.max(0,cap-filled);open=sp>0;availTxt=String(sp);spots=sp;}
     const who=c.name>=0?clean(texts[c.name]):'',type=(c.type>=0?clean(texts[c.type]):'')||sheetName;
-    out.push({key:[sheetName,type,who,dateTxt,timeTxt].join('|'),name:sheetName||type||'Training',type,who,sub:'',label:type+(who?' – '+who:''),info:'',mat:tabMat||'',date:dateTxt,time:timeTxt,start,end,avail:availTxt,open});
+    out.push({key:[sheetName,type,who,dateTxt,timeTxt].join('|'),name:sheetName||type||'Training',type,who,sub:'',label:type+(who?' – '+who:''),info:'',mat:tabMat||'',date:dateTxt,time:timeTxt,start,end,avail:availTxt,open,day:ymd(day),sm,em,spots});
   }
   const cols=[...new Set([...Object.keys(nm),...Object.keys(desc)])].map(Number).sort((a,b)=>a-b);
   const secs=cols.map(j=>({type:nm[j]||'',info:(desc[j]||[]).slice(0,10),mat:dmat[j]||''})).filter(s=>s.info.length);
   if(notes.length)secs.unshift({type:'',info:notes.slice(0,6),mat:''});
   out.meta={...meta,skipped:!sawDate,past,dated,scanned:rows.length,tabMat:tabMat||'',secs};return out;
+}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// ---- cleaned copy for the oneliner site's shops tab. Times, spots, descriptions, and the
+// trainer only when the column is headed like a trainer column. Never sign-up names.
+const webUrl=u=>/^https?:\/\/\S+$/.test(u||'')?u:'';
+const PRIVATE_RE=/wait.?list|sign.?up|signed|student|attendee|participant|registered|trainee|^names?\b/i;
+function toFeed(trainings,metas,checkedAt,changedAt){
+  const tabs=Object.keys(metas||{}).map(name=>{
+    const m=metas[name]||{};
+    const info=(m.secs||[]).filter(sec=>!PRIVATE_RE.test(sec.type||'')).map(sec=>({type:sec.type||'',
+      lines:(sec.info||[]).filter(x=>!PRIVATE_RE.test(typeof x==='string'?x:x.t||'')).map(x=>typeof x==='string'?{text:x,url:''}:{text:String(x.t||''),url:webUrl(x.u)}),
+      materials:webUrl(sec.mat)})).filter(sec=>sec.lines.length);
+    const list=(trainings||[]).filter(t=>t.name===name&&t.day).map(t=>{
+      const who=m.whoIsTrainer?t.who||'':'';
+      return {key:[name,t.type,who,t.day,t.time].join('|'),type:t.type||name,who,date:t.day,start:t.sm??null,end:t.em??null,
+        timeText:t.time||'',spots:t.spots??null,availText:t.avail||'',open:!!t.open};});
+    return {name,hasDates:!m.skipped,materials:webUrl(m.tabMat),info,trainings:list};
+  });
+  return {version:1,checkedAt:new Date(checkedAt).toISOString(),changedAt:new Date(changedAt||checkedAt).toISOString(),tabs};
 }
 function fmtMin(m){const h=Math.floor(m/60)%24,mi=m%60;return `${h%12||12}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}`;}
 // ---- ICS (Outlook published calendar or exported .ics)
@@ -177,3 +199,6 @@ function conflictsFor(t,events,defMin=60,ignoreAD=true){
   if(!t.start)return null;const end=t.end||t.start+defMin*6e4;
   return events.filter(e=>!(ignoreAD&&e.ad)&&e.s<end&&e.e>t.start);
 }
+
+// For the tests (Jest). The extension loads this file as a plain script, where module is not defined.
+if(typeof module==='object'&&module.exports)module.exports={parseWorkbook,toTrainings,toFeed,minutes,clock};

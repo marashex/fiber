@@ -1,6 +1,5 @@
-import { readDate, readShopTab, readTime } from '../trainings';
+import { minutesSince, readFeed, type Training, upcoming } from '../trainings';
 import { type CampusNow, parseClock, weekdayOf } from '../time';
-import type { SheetTab } from '../xlsx';
 
 const at = (date: string, clock: string): CampusNow => ({
   date,
@@ -8,183 +7,138 @@ const at = (date: string, clock: string): CampusNow => ({
   weekday: weekdayOf(date),
 });
 
-const tab = (name: string, rows: string[][], links: Record<string, string> = {}): SheetTab => ({
-  name,
-  rows,
-  links,
-});
-
-// 2026-12-14 is a Monday.
-const monday11am = at('2026-12-14', '11:00');
-
-describe('reading a date from a sheet cell', () => {
-  it('takes month names, with or without a weekday and a suffix', () => {
-    expect(readDate('Dec 15', '2026-12-14')).toBe('2026-12-15');
-    expect(readDate('Tue, Dec 15th', '2026-12-14')).toBe('2026-12-15');
-    expect(readDate('Sept 3', '2026-08-01')).toBe('2026-09-03');
-  });
-
-  it('takes month/day numbers', () => {
-    expect(readDate('12/15', '2026-12-14')).toBe('2026-12-15');
-    expect(readDate('1/5/27', '2026-12-14')).toBe('2027-01-05');
-  });
-
-  it('keeps a year that is written down', () => {
-    expect(readDate('Dec 15, 2025', '2026-12-14')).toBe('2025-12-15');
-  });
-
-  it('puts a yearless date more than 120 days back into next year', () => {
-    // Jan 5 2026 is 343 days before Dec 14 2026.
-    expect(readDate('Jan 5', '2026-12-14')).toBe('2027-01-05');
-    // Sep 1 2026 is 104 days before, so it stays this year.
-    expect(readDate('Sep 1', '2026-12-14')).toBe('2026-09-01');
-  });
-
-  it('refuses things that are not dates', () => {
-    expect(readDate('Laser cutter', '2026-12-14')).toBeNull();
-    expect(readDate('13/40', '2026-12-14')).toBeNull();
-  });
-});
-
-describe('reading a time', () => {
-  it('reads am and pm', () => {
-    expect(readTime('2pm')).toBe(840);
-    expect(readTime('2:30 PM')).toBe(870);
-    expect(readTime('12am')).toBe(0);
-    expect(readTime('12pm')).toBe(720);
-  });
-
-  it('reads a 24 hour clock and an Excel day fraction', () => {
-    expect(readTime('14:30')).toBe(870);
-    expect(readTime('0.5')).toBe(720);
-  });
-});
-
-describe('a tab with a spots column', () => {
-  const shop = readShopTab(
-    tab('Laser cutter', [
-      ['Date', 'Time', 'Trainer', 'Spots left'],
-      ['Dec 14', '10am', 'Sam', '2'],
-      ['Dec 15', '2pm-4pm', 'Sam', '3'],
-      ['Dec 16', '1-3pm', 'Ana', '0'],
-      ['Dec 17', '11am', 'Ana', 'full'],
-      ['Dec 13', '5pm', 'Ana', '1'],
-    ]),
-    monday11am
-  );
-
-  it('drops times that have passed', () => {
-    // Dec 14 at 10am is an hour ago, and Dec 13 was yesterday.
-    expect(shop.past).toBe(2);
-    expect(shop.trainings.map((t) => t.date)).toEqual(['2026-12-15', '2026-12-16', '2026-12-17']);
-  });
-
-  it('reads the time range, carrying the pm to the start', () => {
-    const [dec15, dec16, dec17] = shop.trainings;
-    expect([dec15.start, dec15.end]).toEqual([840, 960]);
-    // "1-3pm" is 1pm to 3pm.
-    expect([dec16.start, dec16.end]).toEqual([780, 900]);
-    expect([dec17.start, dec17.end]).toEqual([660, null]);
-  });
-
-  it('reads spots as a number, and words like "full" as closed', () => {
-    const [dec15, dec16, dec17] = shop.trainings;
-    expect([dec15.spots, dec15.open]).toEqual([3, true]);
-    expect([dec16.spots, dec16.open]).toEqual([0, false]);
-    expect([dec17.spots, dec17.open, dec17.availText]).toEqual([null, false, 'full']);
-  });
-
-  it('takes the trainer from the trainer column and the type from the tab', () => {
-    const [dec15] = shop.trainings;
-    expect(dec15.who).toBe('Sam');
-    expect(dec15.type).toBe('Laser cutter');
-    expect(dec15.key).toBe('Laser cutter|Laser cutter|Sam|2026-12-15|2pm-4pm');
-  });
-
-  it('keeps a time later today', () => {
-    const later = readShopTab(
-      tab('Lathe', [
-        ['Date', 'Time', 'Spots'],
-        ['Dec 14', '3pm', '1'],
-      ]),
-      monday11am
-    );
-    expect(later.trainings.map((t) => t.start)).toEqual([900]);
-  });
-});
-
-describe('a tab with one sign-up column per person', () => {
-  const shop = readShopTab(
-    tab('Mill', [
-      ['Date', 'Time', 'Student 1', 'Student 2'],
-      ['12/15', '2:00 PM', 'Jo', ''],
-      ['12/16', '2:00 PM', 'Jo', 'Al'],
-      ['', '4:00 PM', '', ''],
-    ]),
-    monday11am
-  );
-
-  it('counts empty sign-up cells as open spots', () => {
-    expect(shop.trainings.map((t) => [t.date, t.start, t.spots, t.open])).toEqual([
-      ['2026-12-15', 840, 1, true],
-      // The row with only a time belongs to the date above it.
-      ['2026-12-16', 840, 0, false],
-      ['2026-12-16', 960, 2, true],
-    ]);
-  });
-});
-
-describe('Excel date numbers', () => {
-  it('reads the date and the time of day from one number', () => {
-    // Excel's 46023 is 2026-01-01, and Dec 15 is 348 days later. 0.58333 of a day is 2pm.
-    const shop = readShopTab(
-      tab('Welding', [
-        ['Date', 'Trainer', 'Spots'],
-        ['46371.583333333336', 'Sam', '2'],
-      ]),
-      monday11am
-    );
-    expect(shop.trainings.map((t) => [t.date, t.start, t.spots])).toEqual([['2026-12-15', 840, 2]]);
-  });
-});
-
-describe('a tab with only descriptions', () => {
-  const shop = readShopTab(
-    tab(
-      'About',
-      [
-        ['Laser cutter training overview'],
-        ['', 'Intro', 'Advanced'],
-        ['Length:', '1 hour', '2 hours'],
-        ['Materials', 'Safety glasses', ''],
-        ['Sheet', 'https://example.com/sheet', ''],
+const feed = {
+  version: 1,
+  checkedAt: '2026-12-14T16:00:00.000Z',
+  changedAt: '2026-12-14T15:30:00.000Z',
+  tabs: [
+    {
+      name: 'Laser cutter',
+      hasDates: true,
+      materials: 'https://example.com/materials',
+      info: [
+        {
+          type: 'Intro',
+          lines: [
+            { text: 'Length: 1 hour', url: '' },
+            { text: 'Guide', url: 'javascript:alert(1)' },
+          ],
+          materials: '',
+        },
       ],
-      { '3,1': 'https://example.com/materials', '3,2': 'javascript:alert(1)' }
-    ),
-    monday11am
-  );
+      trainings: [
+        {
+          key: 'k2',
+          type: 'Laser cutter',
+          who: 'Sam',
+          date: '2026-12-16',
+          start: 780,
+          end: 900,
+          timeText: '1-3pm',
+          spots: 0,
+          availText: '0',
+          open: false,
+        },
+        {
+          key: 'k1',
+          type: 'Laser cutter',
+          who: 'Sam',
+          date: '2026-12-15',
+          start: 840,
+          end: 960,
+          timeText: '2pm-4pm',
+          spots: 3,
+          availText: '3',
+          open: true,
+        },
+        { key: 'bad', date: 'Dec 17' },
+      ],
+    },
+    { name: '', trainings: [] },
+  ],
+};
 
-  it('has no trainings and says it found no dates', () => {
-    expect(shop.trainings).toEqual([]);
-    expect(shop.hasDates).toBe(false);
+describe('reading the published copy', () => {
+  const read = readFeed(feed);
+
+  it('reads the times as epoch ms', () => {
+    expect(read?.checkedAt).toBe(Date.UTC(2026, 11, 14, 16));
+    expect(read?.changedAt).toBe(Date.UTC(2026, 11, 14, 15, 30));
   });
 
-  it('groups the description rows under each training type', () => {
-    expect(shop.info).toEqual([
-      { type: '', lines: [{ text: 'Laser cutter training overview', url: '' }], materials: '' },
-      {
-        type: 'Intro',
-        lines: [
-          { text: 'Length: 1 hour', url: '' },
-          { text: 'Materials: Safety glasses', url: 'https://example.com/materials' },
-        ],
-        materials: 'https://example.com/materials',
-      },
-      { type: 'Advanced', lines: [{ text: 'Length: 2 hours', url: '' }], materials: '' },
+  it('sorts times soonest first and drops ones without a proper date', () => {
+    expect(read?.tabs[0].trainings.map((t) => t.key)).toEqual(['k1', 'k2']);
+  });
+
+  it('fills in the tab and keeps the fields', () => {
+    expect(read?.tabs[0].trainings[0]).toEqual({
+      key: 'k1',
+      tab: 'Laser cutter',
+      type: 'Laser cutter',
+      who: 'Sam',
+      date: '2026-12-15',
+      start: 840,
+      end: 960,
+      timeText: '2pm-4pm',
+      spots: 3,
+      availText: '3',
+      open: true,
+    });
+  });
+
+  it('drops tabs without a name and links that are not web links', () => {
+    expect(read?.tabs.map((t) => t.name)).toEqual(['Laser cutter']);
+    expect(read?.tabs[0].materials).toBe('https://example.com/materials');
+    expect(read?.tabs[0].info[0].lines).toEqual([
+      { text: 'Length: 1 hour', url: '' },
+      { text: 'Guide', url: '' },
     ]);
   });
 
-  it('takes the first link on a materials row for the whole tab, and drops non-web links', () => {
-    expect(shop.materials).toBe('https://example.com/materials');
+  it('refuses anything that is not version 1 of the feed', () => {
+    expect(readFeed(null)).toBeNull();
+    expect(readFeed('<html>')).toBeNull();
+    expect(readFeed({ ...feed, version: 2 })).toBeNull();
+    expect(readFeed({ ...feed, checkedAt: 'yesterday' })).toBeNull();
+  });
+});
+
+describe('what is still upcoming', () => {
+  const training = (date: string, start: number | null): Training => ({
+    key: `${date}-${start}`,
+    tab: 'Mill',
+    type: 'Mill',
+    who: '',
+    date,
+    start,
+    end: null,
+    timeText: '',
+    spots: 1,
+    availText: '1',
+    open: true,
+  });
+  const list = [
+    training('2026-12-13', 900),
+    training('2026-12-14', 600),
+    training('2026-12-14', 660),
+    training('2026-12-14', null),
+    training('2026-12-15', 540),
+  ];
+
+  it('keeps times from now on, and undated-time rows until their day ends', () => {
+    // 11am on Dec 14: the 10am time has started, the 11am one starts now.
+    expect(upcoming(list, at('2026-12-14', '11:00')).map((t) => t.key)).toEqual([
+      '2026-12-14-660',
+      '2026-12-14-null',
+      '2026-12-15-540',
+    ]);
+  });
+});
+
+describe('how long ago the sheet was checked', () => {
+  it('counts across midnight', () => {
+    // 11:30pm Dec 13 to 12:15am Dec 14 is 45 minutes.
+    expect(minutesSince(at('2026-12-13', '23:30'), at('2026-12-14', '00:15'))).toBe(45);
+    expect(minutesSince(at('2026-12-14', '10:00'), at('2026-12-14', '11:15'))).toBe(75);
   });
 });

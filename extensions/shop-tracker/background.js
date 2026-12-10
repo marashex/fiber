@@ -14,6 +14,7 @@ chrome.notifications.onClicked.addListener(()=>chrome.tabs.create({url:chrome.ru
 chrome.runtime.onMessage.addListener((m,_s,res)=>{
   if(m==='check'){check().then(()=>res(true));return true;}
   if(m==='connect'){(async()=>{try{const s=await get(null);await getToken(s,true);await set({msConnected:true,calStatus:'ok',msFailAt:null});await check();res({ok:true});}catch(e){res({ok:false,err:e.message});}})();return true;}
+  if(m==='publish'){publish(true).then(()=>res(true));return true;}
   if(m==='disconnect'){set({msConnected:false,msTok:null,calStatus:null,events:[]}).then(()=>res(true));return true;}
 });
 async function getToken(s,interactive){
@@ -81,5 +82,38 @@ async function check(){
       if(s.notifyAny)notify('Training sheet updated',lines.slice(0,4).join('\n')||'Sheet contents changed');
     }
     await set({meta:metas,preview:prevs,trainings:tr,hash,events,status:'ok',lastChecked:Date.now(),signinWarned:false,lastChange:hash!==s.hash?Date.now():s.lastChange});
+    await publish(false);
   }catch(e){await set({status:'error:'+e.message,lastChecked:Date.now()});}
+}
+
+// ---- publish a cleaned copy (see toFeed in lib.js) for the oneliner site's shops tab.
+// It goes to a branch of its own in the site's GitHub repo, so it never rebuilds the site.
+const FEED_PATH='shop-trainings.json',HEARTBEAT_MS=30*6e4,RETRY_MS=10*6e4;
+async function gh(s,path,opt={}){
+  const r=await fetch('https://api.github.com/repos/'+s.ghRepo+path,{...opt,headers:{Authorization:'Bearer '+s.ghToken,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+  if(r.status===404&&!opt.method)return null;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===404?'repo not found, or the token can\'t see it':`GitHub ${r.status}: ${j.message||'error'}`);
+  return j;
+}
+const b64=str=>{const u=new TextEncoder().encode(str);let bin='';for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(bin);};
+async function publish(force){
+  const s=await get(null);
+  if(!s.ghRepo||!s.ghToken||!s.trainings||!s.meta||s.status!=='ok')return;
+  // On every change, and every half hour otherwise so the site can tell the copy is current.
+  const due=force||s.hash!==s.pubHash||!s.pubAt||Date.now()-s.pubAt>=HEARTBEAT_MS;
+  if(!due||(!force&&s.pubFailAt&&Date.now()-s.pubFailAt<RETRY_MS))return;
+  const branch=s.ghBranch||'shop-feed',ref=encodeURIComponent(branch);
+  const text=JSON.stringify(toFeed(s.trainings,s.meta,s.lastChecked,s.lastChange),null,1)+'\n';
+  try{
+    const cur=await gh(s,`/contents/${FEED_PATH}?ref=${ref}`);
+    if(cur||await gh(s,`/branches/${ref}`)){
+      await gh(s,`/contents/${FEED_PATH}`,{method:'PUT',body:JSON.stringify({message:'Update shop trainings',content:b64(text),branch,...(cur?{sha:cur.sha}:{})})});
+    }else{ // first time: a branch that holds only the feed
+      const tree=await gh(s,'/git/trees',{method:'POST',body:JSON.stringify({tree:[{path:FEED_PATH,mode:'100644',type:'blob',content:text}]})});
+      const commit=await gh(s,'/git/commits',{method:'POST',body:JSON.stringify({message:'Start the shop trainings feed',tree:tree.sha,parents:[]})});
+      await gh(s,'/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+branch,sha:commit.sha})});
+    }
+    await set({pubAt:Date.now(),pubHash:s.hash,pubStatus:'ok',pubFailAt:null});
+  }catch(e){await set({pubStatus:e.message,pubFailAt:Date.now()});}
 }

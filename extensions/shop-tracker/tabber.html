@@ -22,7 +22,7 @@ input[type=checkbox]{accent-color:var(--pink);width:16px;height:16px}
 .free{color:var(--ok);font-size:13px}.busy{color:var(--pink2);font-size:13px}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:18px}
 summary{cursor:pointer;color:var(--pink)}
-input[type=text],input[type=number]{width:100%;background:#0d0d0d;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px;margin:6px 0 12px}
+input[type=text],input[type=number],input[type=password]{width:100%;background:#0d0d0d;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px;margin:6px 0 12px}
 small{color:var(--mut)}
 .grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px 14px;margin-bottom:14px}
 .grp>summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none;color:var(--txt)}
@@ -62,6 +62,10 @@ small{color:var(--mut)}
 <p><small>Then Authentication → tick “Access tokens” (implicit grant); API permissions → Microsoft Graph → delegated → Calendars.Read. Paste the Application (client) ID:</small></p>
 <input type="text" id="clientId" placeholder="00000000-0000-0000-0000-000000000000">
 <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><button id="connect">Connect Outlook</button><button class="ghost" id="disconnect">Disconnect</button><small id="calmsg"></small></div>
+<hr style="border-color:var(--line)"><p><b style="color:var(--pink)">Publish to the oneliner site</b><br><small>Puts a cleaned copy of the sheet (times, spots, descriptions, trainers; never sign-up names) on its own branch of the site's GitHub repo. The site's shops tab reads it. Needs a fine-grained GitHub token for that one repo, with Contents: read and write.</small></p>
+<small>Repo</small><input type="text" id="ghRepo" placeholder="marashex/fiber"><small>Branch</small><input type="text" id="ghBranch" placeholder="shop-feed">
+<small>Token</small><input type="password" id="ghToken" autocomplete="off">
+<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><button id="pubSave">Save &amp; publish now</button><button class="ghost" id="pubStop">Stop publishing</button><small id="pubmsg"></small></div>
 <hr style="border-color:var(--line)"><p><small>No Azure access? Use an ICS link instead.</small></p><p><small>Sheet link</small></p><input type="text" id="sheetUrl">
 <p><small>Outlook calendar ICS link (Outlook web → Settings → Calendar → Shared calendars → Publish a calendar → ICS). Or upload an .ics export below.</small></p>
 <input type="text" id="icsUrl" placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics">

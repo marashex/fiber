@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
@@ -11,87 +11,110 @@ import { SectionHeader } from '@/components/section-header';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
 import { InfoCard, openLink } from '@/features/shops/info-card';
-import { openSheetFile, toggleStar, useSheet, useStars } from '@/features/shops/store';
+import { toggleStar, useStars } from '@/features/shops/store';
 import { TrainingRow } from '@/features/shops/training-row';
 import { useCampusNow } from '@/hooks/use-campus-now';
-import { campusNow, formatClock, longDate } from '@/lib/time';
-import { readShopTab, type ShopTab } from '@/lib/trainings';
+import { useSource } from '@/hooks/use-source';
+import { type CampusNow, campusNow, formatClock, longDate, monthDay } from '@/lib/time';
+import { minutesSince, type ShopTab, upcoming } from '@/lib/trainings';
+import { loadShops, STALE_MS } from '@/sources/shops';
 
-const OPEN_FILE_ICON = {
-  ios: 'doc.badge.plus',
-  android: 'upload_file',
-  web: 'upload_file',
-} as const;
+/** While the tab is open, look for a newer copy this often. */
+const REFRESH_MS = 5 * 60_000;
+const RETRY_ICON = { ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' } as const;
+
+/** "3:42pm", or "Dec 12, 3:42pm" when it wasn't today. */
+function stamp(at: CampusNow, now: CampusNow): string {
+  const time = formatClock(at.minutes);
+  return at.date === now.date ? time : `${monthDay(at.date)}, ${time}`;
+}
 
 export default function ShopsScreen() {
   const now = useCampusNow();
-  const { state, previous } = useSheet();
+  const { result, refresh, refreshing } = useSource(loadShops, now.date);
   const stars = useStars();
   const [picked, setPicked] = useState('');
   const [openOnly, setOpenOnly] = useState(true);
   const [starredOnly, setStarredOnly] = useState(false);
 
-  const sheet = state.status === 'read' ? state : previous;
+  useEffect(() => {
+    const timer = setInterval(() => void refresh(), REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [refresh]);
+
+  const feed = result && result.source !== 'none' ? result.feed : null;
   const shops = useMemo<ShopTab[]>(
-    () => (sheet ? sheet.tabs.map((tab) => readShopTab(tab, now)) : []),
-    [sheet, now]
+    () => (feed?.tabs ?? []).map((tab) => ({ ...tab, trainings: upcoming(tab.trainings, now) })),
+    [feed, now]
   );
   const openCount = (shop: ShopTab) => shop.trainings.filter((t) => t.open).length;
   // The picked tab, else the first with an open spot, else the first.
   const shop =
     shops.find((s) => s.name === picked) ?? shops.find((s) => openCount(s) > 0) ?? shops[0];
-
   const shown = (shop?.trainings ?? [])
     .filter((t) => (!openOnly || t.open) && (!starredOnly || stars.has(t.key)))
     .sort((a, b) => Number(stars.has(b.key)) - Number(stars.has(a.key)));
 
+  const checked = feed ? campusNow(new Date(feed.checkedAt)) : null;
+  const stale = checked != null && minutesSince(checked, now) * 60_000 > STALE_MS;
+  const retry = (
+    <PillButton icon={RETRY_ICON} hint="looks for the training times again" onPress={refresh}>
+      {refreshing ? 'trying again' : 'try again'}
+    </PillButton>
+  );
+
   return (
     <Screen title="shops" subtitle={longDate(now.date)}>
-      {state.status === 'failed' && (
+      {result == null && (
         <Card>
-          <View style={styles.heading}>
-            <Icon
-              name={{ ios: 'exclamationmark.circle', android: 'error', web: 'error' }}
-              color="ink"
-            />
-            <Txt variant="smallStrong">heads up</Txt>
-          </View>
-          <Txt variant="small">
-            couldn&apos;t read {state.fileName} as a spreadsheet. download the sheet again as an
-            .xlsx file and open that.
-            {previous ? ' still showing the copy you opened before.' : ''}
+          <Txt variant="bodyStrong">Olin Shop training</Txt>
+          <Txt variant="small" color="muted">
+            loading training times
           </Txt>
         </Card>
       )}
 
-      {!sheet ? (
+      {result?.source === 'none' && (
         <Card>
           <Txt variant="bodyStrong">Olin Shop training</Txt>
           <Txt>
-            see which shop trainings have open spots. download the training sheet from the Olin Shop
-            Training SharePoint site as an .xlsx file, then open it here.
+            training times aren&apos;t available right now. the shop tracker may not have published
+            them yet, or the site couldn&apos;t reach them.
           </Txt>
-          <PillButton
-            icon={OPEN_FILE_ICON}
-            hint="picks a downloaded copy of the training sheet"
-            onPress={openSheetFile}>
-            {state.status === 'reading' ? 'reading the sheet' : 'open a sheet file'}
-          </PillButton>
+          {retry}
         </Card>
-      ) : (
+      )}
+
+      {feed && checked && (
         <>
+          {(result?.source === 'saved' || stale) && (
+            <Card>
+              <View style={styles.heading}>
+                <Icon
+                  name={{ ios: 'exclamationmark.circle', android: 'error', web: 'error' }}
+                  color="ink"
+                />
+                <Txt variant="smallStrong">heads up</Txt>
+              </View>
+              {result?.source === 'saved' && (
+                <Txt variant="small">
+                  couldn&apos;t reach the training times, so this is the copy this browser saved.
+                </Txt>
+              )}
+              {stale && (
+                <Txt variant="small">
+                  the sheet hasn&apos;t been checked since {stamp(checked, now)}, so spots may have
+                  changed. check the sheet before you go.
+                </Txt>
+              )}
+              {result?.source === 'saved' && retry}
+            </Card>
+          )}
+
           <View style={styles.controls}>
-            <View style={styles.source}>
-              <Txt variant="small" color="muted">
-                from {sheet.fileName}, opened {formatClock(campusNow(sheet.openedAt).minutes)}
-              </Txt>
-              <PillButton
-                icon={OPEN_FILE_ICON}
-                hint="picks a newer copy of the training sheet"
-                onPress={openSheetFile}>
-                {state.status === 'reading' ? 'reading the sheet' : 'open a newer copy'}
-              </PillButton>
-            </View>
+            <Txt variant="small" color="muted">
+              from the Olin Shop training sheet, checked {stamp(checked, now)}
+            </Txt>
             <ChipRow>
               {shops.map((s) => (
                 <Chip
@@ -175,21 +198,17 @@ export default function ShopsScreen() {
 
       <FinePrint>
         <Note>
-          spots come from the copy of the sheet you opened, not from SharePoint, so they&apos;re
-          only as fresh as that file. open a newer copy to update them.
+          the training sheet needs an Olin login, so this site can&apos;t read it. the shop tracker
+          Chrome extension reads it and publishes a copy here, when the sheet changes and every half
+          hour otherwise. spots can be a few minutes behind the sheet.
         </Note>
         <Note>
-          the file is read in this browser and never sent anywhere. it&apos;s forgotten when the
-          page closes. stars stay in this browser.
+          the copy has times, spots, trainers and descriptions only. who signed up is never
+          published.
         </Note>
         <Note>
           columns are guessed from each tab&apos;s headers, so a tab laid out a new way can read
-          wrong. check the sheet before you go.
-        </Note>
-        <Note>
-          for live checks and alerts when spots open, the shop tracker Chrome extension reads the
-          sheet straight from SharePoint. it lives in this site&apos;s code, under
-          extensions/shop-tracker.
+          wrong. check the sheet before you go. stars stay in this browser.
         </Note>
       </FinePrint>
     </Screen>
@@ -199,9 +218,6 @@ export default function ShopsScreen() {
 const styles = StyleSheet.create({
   controls: {
     gap: Spacing.three,
-  },
-  source: {
-    gap: Spacing.two,
   },
   section: {
     gap: Spacing.three,

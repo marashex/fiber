@@ -1,5 +1,7 @@
 # oneliner
 
+This repo (fiber) holds the oneliner site and the shop tracker extension. Both were moved here on 2026-12-10. Some notes below still describe the old oneliner repo, like the hosting address. If the site is hosted from this repo, `experiments.baseUrl` in `app.json` becomes `/fiber`.
+
 Olin's version of BearTrak, as a website. Everything on campus, one line each.
 
 Status: food, transit, gym, study and shops work. It is a website now, not a phone app (changed 2026-12-10). Data check done 2026-12-05, gym dates added 2026-12-10. "Checked" below means the page or request was loaded that day. "Not confirmed" means not tested.
@@ -10,7 +12,7 @@ Status: food, transit, gym, study and shops work. It is a website now, not a pho
 - **transit**: the BOW shuttle, plus connections at Babson and Wellesley
 - **gym**: Babson's LGRAC hours. How packed it is waits for a real source.
 - **study**: libraries
-- **shops**: which Olin Shop trainings have open spots, read from a downloaded copy of the training sheet
+- **shops**: which Olin Shop trainings have open spots, from a copy the shop tracker extension publishes
 - food, gym and study say where each place is, and how far it is from you once location is on
 - runs in any browser, phone or computer
 
@@ -43,7 +45,7 @@ One-time setup, done by the repo owner: in the repo's Settings, under Pages, set
 - **transit**: works, from the timetable only. Pick Olin, Babson or Wellesley. It shows the next BOW shuttle, the stops it makes after that, and the rest of the day's departures. Nothing is tracked.
 - **study**: works. Olin Library (always open) and Babson's Horn Library (live hours, with today and tomorrow). When LibCal can't be reached, it shows the saved calendar, says so, and offers "try again".
 - **gym**: works, from posted hours only. Babson's LGRAC, with today's and tomorrow's hours and which schedule is on (term or break). See "Gym" below.
-- **shops**: works, from a file. Open a downloaded .xlsx of the Olin Shop training sheet and it lists each tab's upcoming times with open spots, with stars. Not live. See "Shops" below.
+- **shops**: built, not yet live. Lists each tab of the Olin Shop training sheet with its upcoming times and open spots, with stars. The data comes from a copy the shop tracker extension publishes, which nobody has published yet. See "Shops" below.
 - **distances**: food, gym and study name the building each place is in. Tap "show how far away each place is" and they also say how far it is from you. See "Location and distances" below.
 - **layout** (after BearTrak's structure): groups of rows sit on rounded white cards over blue paper, in light and dark. Food has two chips, "open now" (hides what is closed) and "nearest" (puts the nearest building first, and asks for location if it is off). The campus and shuttle-stop pickers are one rounded track. The stops after the next shuttle are drawn as a line with a dot per stop. Each page shows the campus date under its title. Sections have a header with a count ("15 of 16 open"), shuttle times sit in small cells, warnings about the data go in a "heads up" card, and notes about sources go in one "about this data" block at the foot of the page. Icons are Material Symbols from a font bundled with the site, so they make no network requests.
 
@@ -58,11 +60,11 @@ Where things are:
 - `src/lib/`: the open/closed logic, the shuttle logic, distances, the order of the Babson buildings, and the campus clock. Plain functions with tests.
 - `src/sources/`: one file per data source. Dining, gym and library sources turn their data into the same `Place` shape.
 - `src/features/`: the pieces of each page, plus `location/` for where the device is.
-- `extensions/shop-tracker/`: the shop tracker Chrome extension, which reads the training sheet live. It is not part of the site build and is left out of lint. See "Shops" below.
+- `extensions/shop-tracker/`: the shop tracker Chrome extension, which reads the training sheet and publishes the copy the shops tab shows. It is not part of the site build and is left out of lint. See "Shops" below.
 - `src/app/`: one file per tab. `src/components/app-tabs.tsx` is the tab bar.
 - `src/constants/theme.ts`: colors and type. Blue paper, navy ink, white cards. Green text with a dot in front means "right now" (a place that is open, a shuttle about to leave) and nothing else.
 
-Checked so far (2026-12-10): type-check, lint and 161 unit tests pass, Expo's doctor reports no issues, and the web build succeeds. Food, transit, gym and study were looked at in a desktop browser (headless Chrome), light and dark, from the built site. Horn Library loaded live there. The shops tab was checked the same way, light and dark, with a made-up training sheet: opening the file, switching tabs, the filters, and a star that is still there after a reload. It has not been tried with the real sheet.
+Checked so far (2026-12-10): type-check, lint and 156 unit tests pass, Expo's doctor reports no issues, and the web build succeeds. Food, transit, gym and study were looked at in a desktop browser (headless Chrome), light and dark, from the built site. Horn Library loaded live there. The shops tab was checked the same way, light and dark, with a feed made by the extension's own code from a made-up training sheet, served in place of GitHub's: a fresh copy, a three-hour-old copy (shows the warning), and no copy (says so). Not confirmed: the extension publishing to GitHub (no token was set up), the saved-copy fallback, and the real sheet.
 
 Not confirmed: the site in a phone's browser. That covers the location prompt, distances on a phone, the layout at phone width with a real keyboard and touch, and the "try again" paths.
 
@@ -226,16 +228,21 @@ Built: Olin Library and Horn Library.
 
 ## Shops
 
-Built from the shop tracker ("maroshex tabber"), a Chrome extension brought in from the fiber repo (https://github.com/marashex/fiber) on 2026-12-10, with its history. It lives in `extensions/shop-tracker/`.
+Built from the shop tracker ("maroshex tabber"), a Chrome extension. It lives in `extensions/shop-tracker/`. On 2026-12-10 the extension was merged into the oneliner site, and then the whole project moved into this repo (fiber), with both histories.
 
-- The training sheet is an Excel file on Olin's SharePoint, behind an Olin login. The extension reads it with the Chrome login every minute and sends alerts. A website can't do that: the browser won't send the SharePoint login to another site, and the rule here is not to work around a block.
-- So the shops tab reads a copy. Download the sheet as .xlsx, then open it on the tab. The file is read in the browser and kept only in memory. Nothing is sent anywhere. Stars are saved in the browser's storage.
-- The reader is the extension's, ported to TypeScript: `src/lib/xlsx.ts` (a small .xlsx reader) and `src/lib/trainings.ts` (finds the date, time, trainer and spots columns on each tab, and the description rows). Dates are campus dates.
-- Columns are guessed from header words, then from what the cells look like. A tab laid out in a new way can read wrong. The tab says so, and says when a tab has no dated times.
-- The port fixes one bug: a range like "1-3pm" read its 1 as a whole day, so the start came out as midnight.
-- Not on the site, extension only: live checks, alerts, the Outlook calendar conflict check, and picking columns by hand when the guess is wrong.
-- The extension contains the sheet's SharePoint link. It was already public in the fiber repo. Whether the link works without an Olin login is not confirmed. The site itself does not include it.
+- The training sheet is an Excel file on Olin's SharePoint. Its link answers 403 without an Olin login (checked 2026-12-10). A website can't use the visitor's SharePoint login, and the rule here is not to work around a block.
+- So the extension publishes a copy. In someone's signed-in Chrome it reads the sheet every minute, as before. It also pushes a cleaned JSON copy to the `shop-feed` branch of this repo, as `shop-trainings.json`: on every change, and at least every 30 minutes otherwise. The branch holds only that file, so pushing to it never rebuilds the site (the deploy workflow only runs on `main`).
+- The site reads it from https://raw.githubusercontent.com/marashex/fiber/shop-feed/shop-trainings.json . GitHub serves that to any site (checked 2026-12-10: `Access-Control-Allow-Origin: *`, cached for 5 minutes). It only works while the repo is public. The address is `FEED_URL` in `src/sources/shops.ts`.
+- The cleaned copy is built by `toFeed` in `extensions/shop-tracker/lib.js`. It has dates, times, spots, training types, description rows and links. It has a trainer's name only when that column is headed like a trainer column ("trainer", "instructor", "staff", "lead"). Sign-up names are never in it, and description lines that look like sign-ups or waitlists are dropped. Tests check this.
+- The site rechecks what is upcoming against the campus clock, looks for a newer copy every 5 minutes while the tab is open, and keeps the last good copy in the browser. When the copy is more than 75 minutes old, the tab warns that spots may have changed. There is no bundled fallback, unlike the other feeds, because a days-old list of sign-ups would mislead.
+- Setup, once: in the extension's settings, under "Publish to the oneliner site", enter the repo (`marashex/fiber`), the branch (`shop-feed`) and a fine-grained GitHub token for that one repo with Contents: read and write. The first publish creates the branch. The token is kept in the extension's local storage.
+- Publishing only happens while that Chrome is open with the extension running. When it is off, the site shows the last copy and its age.
+- The extension's sheet reader (`lib.js`) is the only one. Its tests are in `extensions/shop-tracker/__tests__/`, and run with `npm test`. `src/lib/trainings.ts` checks the published copy.
+- Fixed in the reader: a range like "1-3pm" read its 1 as a whole day, so the start came out as midnight.
+- Times are worked out in the clock of the computer running the extension, and the site reads them as campus time. That is right as long as that computer is on Eastern time.
+- Not on the site, extension only: alerts, the Outlook calendar conflict check, and picking columns by hand when the guess is wrong. Columns picked by hand do carry into the published copy.
 
+## Location and distances
 
 - Food, gym and study name the building each place is in. With location on, they also say how far away it is: "0.3 mi", "450 ft", "right here".
 - Nothing is asked for until someone taps "show how far away each place is" (or the "nearest" chip). After that the browser remembers the answer.
@@ -261,7 +268,7 @@ In rough order:
 1. Turn on GitHub Pages (see "Hosting") and push. Then open the site in a phone's browser: the location prompt, the distances, the layout, and "try again".
 2. Gym tab: built for LGRAC. Still open: East Hall hours, summer 2027 dates, holiday hours, and a recheck of RecFit's hours in a browser. There is no crowd data, so "how packed" stays out until there is a real source.
 3. Favicon. Still Expo's placeholder.
-4. Shops tab: try it with the real training sheet.
+4. Shops tab: set up publishing in the extension (see "Shops"), check the first `shop-trainings.json` it pushes for anything that shouldn't be public, then look at the tab with the real sheet.
 5. Privacy page. The draft in `docs/privacy-policy.md` is written for the website. It needs a public address, which could be a page on the site.
 6. Emails that would firm up the data, drafted in `docs/emails.md` and not sent: Babson Dining (a feed a website may read), Wellesley transportation or JFK (BOW Saturday times, late-night days, break dates), Olin Dining (the menu, and how schedule changes are announced), Babson RecFit (a live count).
 7. Later: the `status.json` job, menus, MBTA, distances to the shuttle stops, Wellesley.
