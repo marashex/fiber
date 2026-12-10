@@ -1,0 +1,42 @@
+{
+  "location": "LGRAC",
+  "fullName": "Len Green Recreation and Athletics Complex",
+  "campus": "babson",
+  "timezone": "America/New_York",
+  "spot": "babson-webster-center",
+  "source": "Hours: Babson RecFit portal's public dashboard, https://babson.dserec.com/online/dashboard, read 2026-12-05. Dates: Babson's 2026-27 academic calendar, https://www.babson.edu/registrar/academic-calendar/academic-calendar-2026-2027/ (page last updated 2026-11-04), read 2026-12-10.",
+  "notes": [
+    "RecFit posts two schedules, school year and winter and summer break, but not the dates it switches between them. The seasons below take those dates from the academic calendar: break starts the day residence halls close and ends the day before they open for returning students. That RecFit switches on those exact days is not confirmed.",
+    "Fall term runs from Sat 2026-08-29 (residence halls open for returning students) to Fri 2026-12-18 (last undergraduate exam). Residence halls close Sat 2026-12-19 and open for returning students Sun 2027-01-17. Spring term runs to Fri 2027-05-07 (last undergraduate exam).",
+    "Spring break (2027-03-15 to 2027-03-19) is not a break in RecFit's wording, so it keeps school-year hours. Not confirmed.",
+    "RecFit says holidays and graduation weekend vary, and posts nothing more. The app says so under the hours. Put known holiday hours in overrides.",
+    "Nothing is entered after 2027-05-07. Summer break hours start when residence halls close on 2027-05-08, but its end depends on the 2027-28 calendar, which was not published when this was written. Add a summer season once it is.",
+    "Do not use the athletics site's Facility Hours page. On 2026-12-05 and 2026-12-10 it still showed summer hours with May-July dates."
+  ],
+  "schedules": {
+    "school": {
+      "sunday": [{ "start": "08:00", "end": "22:00" }],
+      "monday": [{ "start": "06:00", "end": "23:00" }],
+      "tuesday": [{ "start": "06:00", "end": "23:00" }],
+      "wednesday": [{ "start": "06:00", "end": "23:00" }],
+      "thursday": [{ "start": "06:00", "end": "23:00" }],
+      "friday": [{ "start": "06:00", "end": "23:00" }],
+      "saturday": [{ "start": "08:00", "end": "22:00" }]
+    },
+    "break": {
+      "sunday": [{ "start": "08:00", "end": "13:00" }],
+      "monday": [{ "start": "06:00", "end": "20:00" }],
+      "tuesday": [{ "start": "06:00", "end": "20:00" }],
+      "wednesday": [{ "start": "06:00", "end": "20:00" }],
+      "thursday": [{ "start": "06:00", "end": "20:00" }],
+      "friday": [{ "start": "06:00", "end": "20:00" }],
+      "saturday": [{ "start": "08:00", "end": "13:00" }]
+    }
+  },
+  "seasons": [
+    { "from": "2026-08-29", "to": "2026-12-18", "schedule": "school", "name": "fall term" },
+    { "from": "2026-12-19", "to": "2027-01-16", "schedule": "break", "name": "winter break" },
+    { "from": "2027-01-17", "to": "2027-05-07", "schedule": "school", "name": "spring term" }
+  ],
+  "overrides": []
+}

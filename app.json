@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "oneliner",
+    "slug": "oneliner",
+    "version": "1.0.0",
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "baseUrl": "/oneliner",
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "source": "Building positions are from OpenStreetMap, read 2026-12-05. (c) OpenStreetMap contributors, under the Open Database License: https://www.openstreetmap.org/copyright",
+  "notes": [
+    "Each point is the middle of the building's outline on the map, not its door. Short distances can be off by the size of the building.",
+    "OpenStreetMap has no outline for Babson's HELV. The HELV is a renovation of the Babson Executive Conference Center, so it uses that building's point. It is a big building, so treat that one as rough.",
+    "OpenStreetMap calls the Reynolds Campus Center the Reynolds Student Center, and Trim Hall the Trim Dining Hall.",
+    "East Hall and Webster Center were added 2026-12-10, read from OpenStreetMap the same way.",
+    "Webster Center is the only building OpenStreetMap tags as a sports centre on Babson's campus (3 Babson College Drive). The gym tab uses it for the LGRAC. That the LGRAC is this building is not confirmed.",
+    "dineOnCampus is the building as Babson's Dine On Campus feed names it. A building the feed adds later shows up under its own name, with no distance, until it is added here."
+  ],
+  "spots": [
+    { "id": "olin-campus-center", "name": "Campus Center", "campus": "olin", "lat": 42.293591, "lon": -71.263307, "osm": "way/42527177" },
+    { "id": "olin-milas-hall", "name": "Milas Hall", "campus": "olin", "lat": 42.292842, "lon": -71.26413, "osm": "way/42527190" },
+    {
+      "id": "babson-trim",
+      "name": "Trim Hall",
+      "campus": "babson",
+      "lat": 42.296696,
+      "lon": -71.262313,
+      "osm": "way/42650798",
+      "dineOnCampus": { "id": "5e823fdd4198d408842b5e82", "name": "Gordon M. Trim Hall" }
+    },
+    {
+      "id": "babson-reynolds",
+      "name": "Reynolds Campus Center",
+      "campus": "babson",
+      "lat": 42.296973,
+      "lon": -71.26408,
+      "osm": "way/116756245",
+      "dineOnCampus": { "id": "5e737a63c4b7ff0d1bc162bf", "name": "Reynolds Campus Center" }
+    },
+    {
+      "id": "babson-commons",
+      "name": "Babson Commons at Horn Library",
+      "campus": "babson",
+      "lat": 42.297957,
+      "lon": -71.265934,
+      "osm": "way/42650814",
+      "dineOnCampus": { "id": "66799c9bc625af062844d113", "name": "Babson Commons" }
+    },
+    {
+      "id": "babson-olin-hall",
+      "name": "Babson's Olin Hall",
+      "campus": "babson",
+      "lat": 42.299611,
+      "lon": -71.266877,
+      "osm": "way/42650815",
+      "dineOnCampus": { "id": "5e86266d4198d4087883c9f8", "name": "Franklin W. Olin Hall" }
+    },
+    {
+      "id": "babson-helv",
+      "name": "HELV",
+      "campus": "babson",
+      "lat": 42.296805,
+      "lon": -71.269788,
+      "osm": "way/42650783",
+      "dineOnCampus": { "id": "66b608c3c625af05989fe40a", "name": "HELV" }
+    },
+    {
+      "id": "babson-park-manor-west",
+      "name": "Park Manor West",
+      "campus": "babson",
+      "lat": 42.298835,
+      "lon": -71.265207,
+      "osm": "way/449733637",
+      "dineOnCampus": { "id": "6a8d9bb8c641468e4b0b1dff", "name": "Park Manor West" }
+    },
+    { "id": "babson-horn-library", "name": "Babson", "campus": "babson", "lat": 42.297957, "lon": -71.265934, "osm": "way/42650814" },
+    { "id": "olin-east-hall", "name": "East Hall", "campus": "olin", "lat": 42.292738, "lon": -71.262178, "osm": "way/42527207" },
+    { "id": "babson-webster-center", "name": "Webster Center", "campus": "babson", "lat": 42.298491, "lon": -71.268317, "osm": "way/42650811" }
+  ]
+}
