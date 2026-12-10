@@ -1,0 +1,132 @@
+{
+  "location": "Olin Dining Hall",
+  "campus": "olin",
+  "timezone": "America/New_York",
+  "source": "Hours sign posted in the dining hall, photo shared 2026-12-05",
+  "notes": [
+    "The sign prints weekday lunch as 11:30pm - 2:00pm. Entered here as 11:30am.",
+    "Regular term hours only. Breaks, holidays and weather closures are not on the sign."
+  ],
+  "hours": {
+    "monday": [
+      {
+        "meal": "Breakfast",
+        "start": "07:30",
+        "end": "10:30"
+      },
+      {
+        "meal": "Lunch",
+        "start": "11:30",
+        "end": "14:00"
+      },
+      {
+        "meal": "Dinner",
+        "start": "17:00",
+        "end": "20:00"
+      }
+    ],
+    "tuesday": [
+      {
+        "meal": "Breakfast",
+        "start": "07:30",
+        "end": "10:30"
+      },
+      {
+        "meal": "Lunch",
+        "start": "11:30",
+        "end": "14:00"
+      },
+      {
+        "meal": "Dinner",
+        "start": "17:00",
+        "end": "20:00"
+      }
+    ],
+    "wednesday": [
+      {
+        "meal": "Breakfast",
+        "start": "07:30",
+        "end": "10:30"
+      },
+      {
+        "meal": "Lunch",
+        "start": "11:30",
+        "end": "14:00"
+      },
+      {
+        "meal": "Dinner",
+        "start": "17:00",
+        "end": "20:00"
+      }
+    ],
+    "thursday": [
+      {
+        "meal": "Breakfast",
+        "start": "07:30",
+        "end": "10:30"
+      },
+      {
+        "meal": "Lunch",
+        "start": "11:30",
+        "end": "14:00"
+      },
+      {
+        "meal": "Dinner",
+        "start": "17:00",
+        "end": "20:00"
+      }
+    ],
+    "friday": [
+      {
+        "meal": "Breakfast",
+        "start": "07:30",
+        "end": "10:30"
+      },
+      {
+        "meal": "Lunch",
+        "start": "11:30",
+        "end": "14:00"
+      },
+      {
+        "meal": "Dinner",
+        "start": "17:00",
+        "end": "19:30"
+      }
+    ],
+    "saturday": [
+      {
+        "meal": "Continental Breakfast",
+        "start": "07:30",
+        "end": "10:30"
+      },
+      {
+        "meal": "Brunch",
+        "start": "10:30",
+        "end": "14:00"
+      },
+      {
+        "meal": "Dinner",
+        "start": "17:00",
+        "end": "19:30"
+      }
+    ],
+    "sunday": [
+      {
+        "meal": "Continental Breakfast",
+        "start": "07:30",
+        "end": "10:30"
+      },
+      {
+        "meal": "Brunch",
+        "start": "10:30",
+        "end": "14:00"
+      },
+      {
+        "meal": "Dinner",
+        "start": "17:00",
+        "end": "20:00"
+      }
+    ]
+  },
+  "overrides": []
+}
