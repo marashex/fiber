@@ -114,7 +114,7 @@ export function boardAt(stopId: string, now: CampusNow, timetable: Timetable): B
   };
 }
 
-/** A shuttle due this soon gets the highlighter. */
+/** A shuttle due this soon gets the "right now" signal. */
 export const SOON_MINUTES = 10;
 
 export type ShuttleHeadline = {

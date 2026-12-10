@@ -1,8 +1,8 @@
 import { Platform } from 'react-native';
 
 /**
- * The whole look is blue paper, navy ink, white cards, and one highlighter.
- * Yellow means "right now": a place that is open, a shuttle about to leave. Nothing else.
+ * The whole look is blue paper, navy ink, white cards, and one signal color.
+ * Green means "right now": a place that is open, a shuttle about to leave. Nothing else.
  * Do not spend it on decoration. Blue is the ground, never a signal.
  */
 export const Colors = {
@@ -15,8 +15,8 @@ export const Colors = {
     card: '#FFFFFF',
     /** The soft shadow under a card. Tinted navy, never gray. */
     shadow: 'rgba(17, 40, 74, 0.08)',
-    highlighter: '#FFE14A',
-    onHighlighter: '#11284A',
+    /** "Right now": open, or about to leave. Text and its dot. */
+    now: '#16794A',
   },
   dark: {
     paper: '#0C1A2D',
@@ -25,8 +25,7 @@ export const Colors = {
     rule: '#22354E',
     card: '#15263D',
     shadow: 'rgba(0, 0, 0, 0.25)',
-    highlighter: '#FFE14A',
-    onHighlighter: '#11284A',
+    now: '#4ADE80',
   },
 } as const;
 

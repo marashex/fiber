@@ -48,7 +48,7 @@ Where things are:
 - `src/features/`: the pieces of each screen, plus `location/` for where the phone is.
 - `src/app/`: one file per tab. `src/components/app-tabs.tsx` is the tab bar.
 - `src/lib/order.ts`: which order the Babson buildings go in (open first, or nearest first).
-- `src/constants/theme.ts`: colors and type. Blue paper, navy ink, white cards. Yellow means "right now" (a place that is open, a shuttle about to leave) and nothing else.
+- `src/constants/theme.ts`: colors and type. Blue paper, navy ink, white cards. Green text with a dot in front means "right now" (a place that is open, a shuttle about to leave) and nothing else.
 
 Checked so far (2026-12-10): type-check, lint and 130 unit tests pass, Expo's doctor reports no issues, and the iOS, Android and web bundles build.
 
