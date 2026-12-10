@@ -42,7 +42,8 @@
           "motionUsagePermission": false,
           "locationFullAccuracyPermission": false
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

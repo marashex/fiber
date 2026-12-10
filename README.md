@@ -229,7 +229,7 @@ Built: Olin Library and Horn Library.
 
 In rough order:
 
-1. Run it on a real phone. Nothing has been yet. Check the location prompt and the distances, and that the phone can reach both feeds (Dine On Campus and LibCal).
+1. Run it on a real phone. The transit and study tabs and the distances never have been. Check the location prompt and the distances, and that the phone can reach both feeds (Dine On Campus and LibCal).
 2. Gym tab. The hours for Babson's LGRAC are under "Gym" above. Put them in `data/gym.json` the way the dining hours are done. There is no crowd data, so leave "how packed" out until there is a real source.
 3. App icon and splash screen. Both are still Expo's placeholders.
 4. Build setup. `app.json` has no iOS bundle identifier or Android package name yet, and there is no EAS build profile.
