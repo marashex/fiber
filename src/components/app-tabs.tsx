@@ -34,6 +34,9 @@ export default function AppTabs() {
           <TabTrigger name="study" href="/study" asChild>
             <TabButton>study</TabButton>
           </TabTrigger>
+          <TabTrigger name="shops" href="/shops" asChild>
+            <TabButton>shops</TabButton>
+          </TabTrigger>
         </WebTabList>
       </TabList>
     </Tabs>
