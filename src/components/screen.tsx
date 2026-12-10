@@ -8,6 +8,8 @@ import { useTheme } from '@/hooks/use-theme';
 
 type ScreenProps = {
   title: string;
+  /** A quiet line under the title, like today's date. */
+  subtitle?: string;
   children: ReactNode;
   refreshControl?: ReactElement<RefreshControlProps>;
 };
@@ -19,7 +21,7 @@ type ScreenProps = {
  * gets content insets and Android gets padding. Keep the ScrollView as the outermost view,
  * or the tab bar loses scroll-to-top and its scroll-edge behavior.
  */
-export function Screen({ title, children, refreshControl }: ScreenProps) {
+export function Screen({ title, subtitle, children, refreshControl }: ScreenProps) {
   const theme = useTheme();
   const safeAreaInsets = useSafeAreaInsets();
   const insets = {
@@ -47,9 +49,16 @@ export function Screen({ title, children, refreshControl }: ScreenProps) {
       contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}
       refreshControl={refreshControl}>
       <View style={styles.column}>
-        <Txt variant="title" accessibilityRole="header">
-          {title}
-        </Txt>
+        <View>
+          {subtitle != null && (
+            <Txt variant="smallStrong" color="muted">
+              {subtitle}
+            </Txt>
+          )}
+          <Txt variant="title" accessibilityRole="header">
+            {title}
+          </Txt>
+        </View>
         {children}
       </View>
     </ScrollView>

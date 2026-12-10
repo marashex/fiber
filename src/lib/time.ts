@@ -111,6 +111,11 @@ export function monthDay(date: string): string {
   return `${MONTH_SHORT[month - 1]} ${day}`;
 }
 
+/** "2026-12-10" to "thursday, Dec 10", for the line under a screen's title. */
+export function longDate(date: string): string {
+  return `${WEEKDAY_KEYS[weekdayOf(date)]}, ${monthDay(date)}`;
+}
+
 /** "07:30" to 450. "24:00" is allowed and means the end of the day. */
 export function parseClock(clock: string): number {
   const [hours, minutes] = clock.split(':').map(Number);

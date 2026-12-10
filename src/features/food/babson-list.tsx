@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Mark } from '@/components/mark';
+import { SectionHeader } from '@/components/section-header';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
 import { formatDistance, type Spot } from '@/lib/geo';
@@ -101,7 +102,10 @@ export function BabsonList({
 
   return (
     <View style={styles.section}>
-      <Txt variant="bodyStrong">Babson</Txt>
+      <SectionHeader
+        title="Babson"
+        aside={`${rows.filter((row) => row.status.open).length} of ${rows.length} open`}
+      />
 
       {result.source === 'usual' && (
         <Txt variant="small">

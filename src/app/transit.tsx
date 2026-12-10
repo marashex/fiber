@@ -1,13 +1,18 @@
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Choices } from '@/components/choices';
+import { FinePrint, Note } from '@/components/fine-print';
+import { Icon } from '@/components/icon';
+import { PillButton } from '@/components/pill-button';
 import { Screen } from '@/components/screen';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
 import { Departures, NextShuttle } from '@/features/transit/next-shuttle';
 import { useCampusNow } from '@/hooks/use-campus-now';
 import { boardAt, caveatsOn } from '@/lib/shuttle';
+import { longDate } from '@/lib/time';
 import { bow, BOW_ORIGINS, type BowOrigin, bowOperator } from '@/sources/bow';
 
 const ORIGINS = BOW_ORIGINS.map((origin) => ({
@@ -25,7 +30,7 @@ export default function TransitScreen() {
   const caveats = caveatsOn(board.upcoming[0]?.date ?? now.date, bow);
 
   return (
-    <Screen title="transit">
+    <Screen title="transit" subtitle={longDate(now.date)}>
       <View>
         <Txt variant="bodyStrong">BOW shuttle</Txt>
         <Choices lead="from" options={ORIGINS} value={from} onChange={setFrom} />
@@ -34,52 +39,52 @@ export default function TransitScreen() {
       <NextShuttle board={board} now={now} leaves={origin.leaves} />
       <Departures board={board} />
 
-      <View style={styles.notes}>
-        {caveats.map((caveat) => (
-          <Txt key={caveat} variant="small">
-            {caveat}
-          </Txt>
-        ))}
-        <Txt variant="small" color="muted">
+      {caveats.length > 0 && (
+        <Card>
+          <View style={styles.heading}>
+            <Icon
+              name={{ ios: 'exclamationmark.circle', android: 'error', web: 'error' }}
+              color="ink"
+            />
+            <Txt variant="smallStrong">heads up</Txt>
+          </View>
+          {caveats.map((caveat) => (
+            <Txt key={caveat} variant="small">
+              {caveat}
+            </Txt>
+          ))}
+        </Card>
+      )}
+
+      <FinePrint>
+        <Note>
           times are from the published timetable. the shuttle isn&apos;t tracked, so it can run
           late.
-        </Txt>
-        <Txt variant="small" color="muted">
+        </Note>
+        <Note>
           no shuttle on sundays. the timetable gives no dates for breaks, so check before counting
           on it then.
-        </Txt>
-        <Txt variant="small" color="muted">
-          free to ride. run by {bowOperator.name}.
-        </Txt>
-        <Pressable
+        </Note>
+        <Note>free to ride. run by {bowOperator.name}.</Note>
+        <PillButton
           // A device with no phone app (a tablet, a simulator) just does nothing.
           onPress={() =>
             void Linking.openURL(`tel:${bowOperator.phone.replace(/\D/g, '')}`).catch(() => {})
           }
-          accessibilityRole="link"
-          accessibilityHint="calls the shuttle operator"
-          hitSlop={Spacing.two}
-          style={({ pressed }) => [styles.call, pressed && styles.pressed]}>
-          <Txt variant="small" style={styles.phone}>
-            call {bowOperator.phone}
-          </Txt>
-        </Pressable>
-      </View>
+          role="link"
+          hint="calls the shuttle operator"
+          icon={{ ios: 'phone.fill', android: 'call', web: 'call' }}>
+          {`call ${bowOperator.phone}`}
+        </PillButton>
+      </FinePrint>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  notes: {
+  heading: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.two,
-  },
-  call: {
-    alignSelf: 'flex-start',
-  },
-  phone: {
-    textDecorationLine: 'underline',
-  },
-  pressed: {
-    opacity: 0.6,
   },
 });

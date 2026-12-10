@@ -1,4 +1,12 @@
-import { addDays, campusNow, daysBetween, formatClock, parseClock, weekdayOf } from '../time';
+import {
+  addDays,
+  campusNow,
+  daysBetween,
+  formatClock,
+  longDate,
+  parseClock,
+  weekdayOf,
+} from '../time';
 
 describe('campusNow', () => {
   it('reads the clock in campus time during standard time', () => {
@@ -68,5 +76,13 @@ describe('clock text', () => {
   it('wraps times past midnight', () => {
     expect(formatClock(1440)).toBe('midnight');
     expect(formatClock(1440 + 120)).toBe('2am');
+  });
+});
+
+describe('longDate', () => {
+  it('names the weekday and the date', () => {
+    // Dec 7, 2026 is a Monday, so Dec 10 is a Thursday and Jan 1, 2027 is a Friday.
+    expect(longDate('2026-12-10')).toBe('thursday, Dec 10');
+    expect(longDate('2027-01-01')).toBe('friday, Jan 1');
   });
 });

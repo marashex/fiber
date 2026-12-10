@@ -105,6 +105,7 @@ export function NextShuttle({ board, now, leaves }: NextShuttleProps) {
  * so a new row means the timetable has a break there.
  */
 export function Departures({ board }: { board: Board }) {
+  const theme = useTheme();
   const next = board.upcoming[0];
   if (!next) return null;
   const today = next.at < 1440;
@@ -129,7 +130,10 @@ export function Departures({ board }: { board: Board }) {
         return (
           <View key={run[0].at} style={styles.run} accessible accessibilityLabel={times.join(', ')}>
             {times.map((time) => (
-              <Txt key={time} style={styles.cell}>
+              <Txt
+                key={time}
+                variant="small"
+                style={[styles.cell, { backgroundColor: theme.card }]}>
                 {time}
               </Txt>
             ))}
@@ -183,11 +187,16 @@ const styles = StyleSheet.create({
   run: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: 12,
-    rowGap: Spacing.one,
+    gap: Spacing.two,
   },
+  /** One departure time, in a small white cell. The cells share a width so the grid lines up. */
   cell: {
-    minWidth: 72,
+    minWidth: 76,
+    paddingVertical: Spacing.one + Spacing.half,
+    paddingHorizontal: Spacing.two,
+    borderRadius: 10,
+    overflow: 'hidden',
+    textAlign: 'center',
     fontVariant: ['tabular-nums'],
   },
 });

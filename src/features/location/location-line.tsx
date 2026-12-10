@@ -1,5 +1,7 @@
-import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 
+import { Note } from '@/components/fine-print';
+import { PillButton } from '@/components/pill-button';
 import { Txt } from '@/components/txt';
 import { Spacing } from '@/constants/theme';
 
@@ -20,9 +22,12 @@ export function LocationLine() {
 
     case 'off':
       return location.canAsk ? (
-        <LinkLine onPress={() => void enableLocation()} hint="asks for your location">
+        <PillButton
+          onPress={() => void enableLocation()}
+          hint="asks for your location"
+          icon={{ ios: 'location.fill', android: 'near_me', web: 'near_me' }}>
           show how far away each place is
-        </LinkLine>
+        </PillButton>
       ) : (
         <View style={styles.stack}>
           <Txt variant="small" color="muted">
@@ -59,15 +64,18 @@ export function LocationLine() {
   }
 }
 
-/** The fine print for a screen that is showing distances. Says nothing when it is not. */
+/**
+ * The fine print for a screen that is showing distances, for inside a FinePrint. Says nothing
+ * when it is not. Keep the OpenStreetMap credit: its license asks for it.
+ */
 export function DistanceNote() {
   const location = useLocation();
   if (location.status !== 'on') return null;
   return (
-    <Txt variant="small" color="muted">
+    <Note>
       distances are straight lines from your phone to the middle of each building, not walking
       routes. building positions © OpenStreetMap contributors.
-    </Txt>
+    </Note>
   );
 }
 
@@ -75,48 +83,17 @@ function SettingsLink() {
   // A browser has no settings screen to open.
   if (Platform.OS === 'web') return null;
   return (
-    <LinkLine
+    <PillButton
       onPress={() => void Linking.openSettings().catch(() => {})}
-      hint="opens this app's settings">
+      hint="opens this app's settings"
+      icon={{ ios: 'gearshape', android: 'settings', web: 'settings' }}>
       open settings
-    </LinkLine>
-  );
-}
-
-function LinkLine({
-  children,
-  onPress,
-  hint,
-}: {
-  children: string;
-  onPress: () => void;
-  hint: string;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityHint={hint}
-      hitSlop={Spacing.two}
-      style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-      <Txt variant="bodyStrong" style={styles.linkText}>
-        {children}
-      </Txt>
-    </Pressable>
+    </PillButton>
   );
 }
 
 const styles = StyleSheet.create({
   stack: {
     gap: Spacing.two,
-  },
-  link: {
-    alignSelf: 'flex-start',
-  },
-  linkText: {
-    textDecorationLine: 'underline',
-  },
-  pressed: {
-    opacity: 0.6,
   },
 });
